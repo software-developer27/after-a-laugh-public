@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="A short, private workbook for when being laughed at still stings." />
+    <meta name="theme-color" content="#39807E" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title>After the Laugh</title>
+    <script>
+      // Apply the saved colour choice before first paint (no flash). Reads only this app's own key.
+      try {
+        var raw = localStorage.getItem('after-the-laugh/v1');
+        var q = location.search.indexOf('mode=preview') >= 0;
+        var t = !q && raw ? JSON.parse(raw).settings.theme : 'system';
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

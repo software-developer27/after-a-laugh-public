@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Colour tokens (spec §1). Light is the default; dark follows the device unless Light is forced,
+   and is repeated for forced Dark, so forced Dark equals device Dark [DS §2]. */
+:root {
+  --paper: #FAF7F2; --card: #FFFFFF; --ink: #1F2328; --muted: #595E66; --line: #E4DED5; --edge: #8C857A;
+  --accent: #39807E; --on-accent: #FFFFFF; --accent-soft: #E3F0EE; --link: #2D6A68;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1A2028; --card: #232A33; --ink: #ECEAE5; --muted: #A8AEB6; --line: #333C47; --edge: #6B7581;
+    --accent: #39807E; --on-accent: #FFFFFF; --accent-soft: #22393A; --link: #7CC4BE;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #1A2028; --card: #232A33; --ink: #ECEAE5; --muted: #A8AEB6; --line: #333C47; --edge: #6B7581;
+  --accent: #39807E; --on-accent: #FFFFFF; --accent-soft: #22393A; --link: #7CC4BE;
+  color-scheme: dark;
+}
+
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--paper); color: var(--ink); line-height: 1.5;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+h1 { font-size: 1.5rem; line-height: 1.25; font-weight: 650; }
+h2 { font-size: 1.15rem; line-height: 1.3; font-weight: 650; }
+h1:focus, h1:focus-visible { outline: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+@layer components {
+  .page { @apply mx-auto w-full max-w-page px-4 flex flex-col gap-5; }
+  .stack { @apply flex flex-col gap-3; }
+  .muted { color: var(--muted); }
+  .btn { @apply inline-flex items-center justify-center text-center rounded-xl px-4 font-semibold;
+    min-height: 48px; line-height: 1.25; padding-top: .6rem; padding-bottom: .6rem; }
+  .btn-primary { background: var(--accent); color: var(--on-accent); text-decoration: none; }
+  .btn-primary:disabled { opacity: .45; }
+  .btn-secondary { border: 2px solid var(--edge); color: var(--ink); background: var(--card); text-decoration: none; }
+  .btn-quiet { @apply font-medium underline; color: var(--link); min-height: 44px; padding-left: .25rem; padding-right: .25rem; text-underline-offset: 2px; }
+  .card { @apply rounded-2xl p-4 flex flex-col gap-3; background: var(--card); border: 1px solid var(--line); }
+  .card-soft { @apply rounded-2xl p-4 flex flex-col gap-3; background: var(--accent-soft); }
+  .field { @apply w-full rounded-xl px-3 py-2; background: var(--card); color: var(--ink); border: 2px solid var(--edge); min-height: 48px; }
+  .field::placeholder { color: var(--muted); opacity: 1; }
+  .choice { @apply w-full text-left rounded-xl px-4 py-3 flex flex-col gap-0.5; min-height: 48px; background: var(--card); border: 2px solid var(--edge); color: var(--ink); }
+  .choice[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+  .choice .sub { color: var(--muted); font-size: .94rem; }
+  .tick { @apply flex items-start gap-3 rounded-xl px-3 py-3; min-height: 48px; background: var(--card); border: 2px solid var(--edge); }
+  .tick input { width: 24px; height: 24px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+  .skip-link { position: absolute; left: .5rem; top: -4rem; z-index: 50; padding: .75rem 1rem; border-radius: .75rem; background: var(--card); color: var(--ink); border: 2px solid var(--accent); }
+  .skip-link:focus { top: .5rem; }
+  .rating { display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: .5rem; }
+  @media (max-width: 359px) { .rating { gap: .25rem; } }
+  /* One row only when 11 buttons of 44 px and their gaps fit inside the page: 11 x 44 + 10 x 8 + 32 = 596 px (review N18). */
+  @media (min-width: 600px) { .rating { grid-template-columns: repeat(11, minmax(44px, 1fr)); } }
+  .rating button { min-height: 48px; border-radius: .75rem; border: 2px solid var(--edge); background: var(--card); color: var(--ink); font-weight: 650; }
+  .rating button[aria-checked="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .runhead { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .letter p { white-space: pre-wrap; }
+  .quote { border-left: 4px solid var(--accent); padding-left: .9rem; }
+  .table-plain { width: 100%; table-layout: fixed; font-size: .9rem; }
+  .table-plain th, .table-plain td { overflow-wrap: anywhere; vertical-align: top; padding: .25rem .4rem .25rem 0; }
+}
+
+@media print {
+  .no-print, .runhead, footer, nav { display: none !important; }
+  body { background: #fff; color: #000; }
+  .card, .card-soft { border: 1px solid #999; background: #fff; }
+  @page { margin: 16mm; }
+}
