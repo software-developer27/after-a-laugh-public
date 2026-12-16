@@ -8,7 +8,9 @@ There were three reviews in this round:
 - DeepSeek 4.1 rebuilt the app on another toolchain.
 - An anonymous reviewer, treated sceptically.
 
-I checked each finding against PROTOCOL_SPEC_D and the code before changing anything. Every fix has a test:
+I checked each finding against PROTOCOL_SPEC_D and the code before changing anything. The version number is now **1.3.0** (About shows "Version 1.3.0"). v1, v2 and v3 all showed 1.0.0 before.
+
+Every fix has a test:
 
 - unit tests in `tests/round3.test.ts`;
 - browser checks in `e2e/round3.spec.ts`.
