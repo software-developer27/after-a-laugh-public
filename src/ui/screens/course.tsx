@@ -1,7 +1,7 @@
 // Course overview, part intro (step card), how you're going on (GO), and the plan screen.
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { CHOICES, CHOICE_TEXT, COURSE, GO, INTRO, MODES, PARTS, PLAN, ROUTE, T } from '../../data/protocol';
+import { CHOICES, CHOICE_TEXT, COURSE, DONE, GO, INTRO, MODES, PARTS, PLAN, ROUTE, T } from '../../data/protocol';
 import { PART_IDS, type Mode, type PartId, type Store } from '../../storage/schema';
 import { mode as modeOf, inFortnight, isDone, closedOut, nextPart, partOrCloseFinishedToday, today, isReady } from '../../engine/schedule';
 import { earlierOpen } from '../../engine/guards';
@@ -39,7 +39,7 @@ export function statusWord(s: Store, p: PartId, t: string): string {
 export function Course() {
   const { store, update, env } = useApp();
   const nav = useNavigate();
-  const [undo, setUndo] = useState<Store | null>(null);
+  const [undo, setUndo] = useState<{ before: Store; after: Store } | null>(null);
   const t = today(new Date());
   const m = modeOf(store);
   const f = env().flags;
@@ -65,8 +65,8 @@ export function Course() {
   }, [q]);
   return (
     <Screen title={COURSE.heading} kind="course">
-      {undo ? <UndoBar text={T.dailyStopped} onUndo={() => { update((s) => restoreFrom(s, undo, { goOn: true })); setUndo(null); }} onDone={() => setUndo(null)} /> : null}
-      {store.goOn ? (
+      {undo ? <UndoBar text={T.dailyStopped} onUndo={() => { update((s) => restoreFrom(s, undo.before, undo.after)); setUndo(null); }} onDone={() => setUndo(null)} /> : null}
+      {store.course.closedAt ? <p data-testid="course-closed">{DONE.close}</p> : store.goOn ? (
         <p className="flex flex-wrap gap-x-2 items-center">
           <span>{fmt(COURSE.goOn, { mode: fmt(MODES[m].course, { date: store.goOn.dailyTo ? fmtLong(store.goOn.dailyTo) : '' }) })}</span>
           <Link to="/go-on">{COURSE.change}</Link>
@@ -76,7 +76,7 @@ export function Course() {
         {PART_IDS.map((p) => (
           <li key={p}>
             <Link to={`/part/${p}`} className="card no-underline" style={{ color: 'var(--ink)', textDecoration: 'none' }} data-testid={`course-${p}`}>
-              <span className="flex justify-between gap-3"><span className="font-semibold">{PARTS[p].name}</span><span className="muted text-right">{statusWord(store, p, t)}</span></span>
+              <span className="row-split"><span className="font-semibold">{PARTS[p].name}</span><span className="muted text-right ml-auto">{statusWord(store, p, t)}</span></span>
               <span>{PARTS[p].line}</span>
               <span className="muted text-[0.94rem]">{PARTS[p].length}</span>
             </Link>
@@ -84,9 +84,9 @@ export function Course() {
         ))}
       </ul>
       {m === 'checkinsDaily' && inFortnight(store, store.goOn?.dailyTo ?? t) && (store.goOn?.dailyTo ?? '') >= t ? (
-        <div className="card flex-row items-center justify-between">
+        <div className="card flex-row flex-wrap items-center justify-between">
           <span>{fmt(COURSE.daily, { date: fmtLong(store.goOn?.dailyTo as string) })}</span>
-          <Btn kind="quiet" onClick={() => { setUndo(store); update((s, e) => switchMode(s, 'checkins', e).store); }}>{COURSE.dailyStop}</Btn>
+          <Btn kind="quiet" onClick={() => { const before = store; const after = update((s, e) => switchMode(s, 'checkins', e).store); setUndo({ before, after }); }}>{COURSE.dailyStop}</Btn>
         </div>
       ) : null}
       {d1Open && !store.course.closedAt ? (
@@ -96,12 +96,12 @@ export function Course() {
       ) : null}
       {f.stepsBack && d1Open ? (stepsFull ? (
         <div id="steps" tabIndex={-1} className="card" data-testid="course-steps">
-          <span className="flex justify-between gap-3"><span className="font-semibold">{COURSE.steps}</span><span className="muted">{sbStatus}</span></span>
+          <span className="row-split"><span className="font-semibold">{COURSE.steps}</span><span className="muted ml-auto">{sbStatus}</span></span>
           <span>{COURSE.stepsLine}</span>
         </div>
       ) : (
         <button type="button" id="steps" className="card text-left" onClick={openSteps} data-testid="course-steps">
-          <span className="flex justify-between gap-3"><span className="font-semibold">{COURSE.steps}</span><span className="muted">{sbStatus}</span></span>
+          <span className="row-split"><span className="font-semibold">{COURSE.steps}</span><span className="muted ml-auto">{sbStatus}</span></span>
           <span>{COURSE.stepsLine}</span>
         </button>
       )) : null}
@@ -115,7 +115,7 @@ export function PartIntro() {
   const { store, update } = useApp();
   const nav = useNavigate();
   const [ask, setAsk] = useState<null | { kind: 'limit' | 'earlier'; go: () => void }>(null);
-  const [undo, setUndo] = useState<Store | null>(null);
+  const [undo, setUndo] = useState<{ before: Store; after: Store } | null>(null);
   if (!PART_IDS.includes(p)) return <Navigate to="/course" replace />;
   const info = PARTS[p];
   const r = store.parts[p];
@@ -138,7 +138,7 @@ export function PartIntro() {
   const kept = lastDone ? store.writings.filter((w) => w.context === `part:${p}:${lastDone.id}`) : [];
   return (
     <Screen title={info.name} kind="partIntro" sub={info.length}>
-      {undo ? <UndoBar text={T.undoSkipped} onUndo={() => { update((s) => restoreFrom(s, undo, { parts: true, goOn: true, drafts: [`part:${p}`] })); setUndo(null); }} onDone={() => setUndo(null)} /> : null}
+      {undo ? <UndoBar text={T.undoSkipped} onUndo={() => { update((s) => restoreFrom(s, undo.before, undo.after)); setUndo(null); }} onDone={() => setUndo(null)} /> : null}
       {done && lastDone?.finishedAt ? (
         <div className="card">
           <p>{fmt(INTRO.finishedOn, { date: fmtLong(dateOf(lastDone.finishedAt)) })}</p>
@@ -181,7 +181,7 @@ export function PartIntro() {
             : <Btn kind="primary" onClick={() => start({})} testid="intro-start">{fmt(INTRO.start, { part: info.lower })}</Btn>
       ) : null}
       {!done ? <Btn kind="quiet" onClick={() => start({ fresh: true, shorter: true })} testid="intro-shorter">{fmt(INTRO.shorter, { n: info.shorterMinutes })}</Btn> : null}
-      {!done && r.status !== 'skipped' ? <Btn kind="quiet" onClick={() => { setUndo(store); update((s, e) => skipPart(s, p, e)); }} testid="intro-skip">{INTRO.skip}</Btn> : null}
+      {!done && r.status !== 'skipped' ? <Btn kind="quiet" onClick={() => { const before = store; const after = update((s, e) => skipPart(s, p, e)); setUndo({ before, after }); }} testid="intro-skip">{INTRO.skip}</Btn> : null}
       {p !== 'd1' && !done && r.status !== 'skipped' ? <Btn kind="quiet" to={`/plan/${p}`}>{r.plannedFor ? INTRO.changeDate : INTRO.setDate}</Btn> : null}
     </Screen>
   );

@@ -63,6 +63,7 @@ export function PlanForm({ target, ctxKey, onDone, presetDate }: { target: PlanT
       <div className="flex flex-col gap-1">
         <label className="font-medium" htmlFor="plan-time">{target.type === 'daily' ? PLAN.daily.writing : PLAN.time}</label>
         <input id="plan-time" className="field" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        {!/^\d\d:\d\d$/.test(time) ? <p className="muted text-sm" data-testid="plan-time-hint">{PLAN.timeHint}</p> : null}
       </div>
       {target.type === 'part' || target.type === 'step' ? (
         <TextField single label={target.type === 'step' ? PLAN.step.where : PLAN.where} value={place} onChange={setPlace} />

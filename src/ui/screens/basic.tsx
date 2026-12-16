@@ -55,6 +55,7 @@ export function Entry() {
 export function CheckFirst() {
   const { store } = useApp();
   const nav = useNavigate();
+  const back = () => (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0 ? nav(-1) : nav(store.consent ? '/' : '/welcome', { replace: true }));
   return (
     <Screen title={CHECK_FIRST.heading} kind="checkFirst">
       <ul className="flex flex-col gap-3 list-disc pl-5">
@@ -66,7 +67,7 @@ export function CheckFirst() {
         ))}
       </ul>
       <p className="muted">{CHECK_FIRST.closing}</p>
-      <Btn kind="secondary" onClick={() => nav(-1)}>{CHECK_FIRST.back}</Btn>
+      <Btn kind="secondary" onClick={back}>{CHECK_FIRST.back}</Btn>
     </Screen>
   );
 }
@@ -77,7 +78,7 @@ export function StopQ() {
   const [q] = useSearchParams();
   const ctx = q.get('ctx') ?? '';
   const go = (reason: 'justStopping' | 'tooMuch' | 'unwell' | 'skip') => {
-    update((s, e) => (s.drafts[ctx] ? stopSitting(s, ctx, reason, e) : s));
+    update((s, e) => stopSitting(s, ctx, reason, e));
     nav(reason === 'tooMuch' || reason === 'unwell' ? '/settle' : '/', { replace: true });
   };
   return (

@@ -56,6 +56,8 @@ export function Gathering() {
   const [way, setWay] = useState(store.gathering.wayOut ?? '');
   const line = store.chosenLine;
   const saveWay = () => update((s) => ({ ...s, gathering: { wayOut: s.settings.keepWriting && way.trim() ? way.trim() : null } }));
+  // Keep on: saved as it is typed, so a reload or "Change" loses nothing (review round 3, unknown 6). Keep off: on screen only.
+  const typeWay = (v: string) => { setWay(v); if (store.settings.keepWriting) update((s) => ({ ...s, gathering: { wayOut: v.trim() ? v : null } })); };
   return (
     <Screen key={c} title={c === 1 ? GATHERING.c1.title : c === 2 ? GATHERING.c2.title : GATHERING.c3.title} kind="gathering" sub={GATHERING.heading}>
       {c === 1 ? (
@@ -63,7 +65,7 @@ export function Gathering() {
           <p>{GATHERING.c1.pick}</p>
           <p className="card-soft">{line ? line.text : GATHERING.c1.noLine}</p>
           <Btn kind="quiet" to="/kit/line?return=gathering">{GATHERING.c1.change}</Btn>
-          <TextField label={GATHERING.c1.wayOut} value={way} onChange={setWay} />
+          <TextField label={GATHERING.c1.wayOut} value={way} onChange={typeWay} />
           <Btn kind="primary" onClick={() => { saveWay(); setC(2); }}>{GATHERING.c1.next}</Btn>
         </>
       ) : c === 2 ? (
@@ -95,7 +97,7 @@ export function Shelf() {
         {CARDS.map((c) => (
           <li key={c.id}>
             <button type="button" className="choice" onClick={() => nav(`/card/${c.id}`)} data-testid={`card-${c.id}`}>
-              <span className="flex justify-between gap-3 w-full"><span className="font-medium">{c.title}</span><span className="muted">{fmt(SHELF.minutes, { n: c.minutes })}</span></span>
+              <span className="row-split w-full"><span className="font-medium">{c.title}</span><span className="muted ml-auto">{fmt(SHELF.minutes, { n: c.minutes })}</span></span>
               <span className="sub">{c.line}</span>
             </button>
           </li>
@@ -127,6 +129,8 @@ export function AutoSitting({ ctxKey, limit }: { ctxKey: string; limit?: 'daily'
   const { store } = useApp();
   const nav = useNavigate();
   const [ok, setOk] = useState(false);
+  // The daily writing opens only while it is on: mode 2 and the course not closed (review round 3, unknown 11).
+  if (ctxKey === 'daily' && !store.drafts.daily && (store.goOn?.mode !== 'checkinsDaily' || store.course.closedAt)) return <Navigate to="/course" replace />;
   const t = localDate(new Date());
   const msg = limit && !store.drafts[ctxKey] ? softLimit(store, limit === 'daily' ? 'daily' : 'close', t) : null;
   if (msg && !ok) {

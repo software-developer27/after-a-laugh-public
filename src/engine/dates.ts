@@ -34,8 +34,14 @@ export function isLocalDate(s: unknown): s is LocalDate {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
+/** A real moment: the calendar date exists (no 30 February) and the clock and offset are in range (review round 3, unknown 10). */
 export function isTime(s: unknown): s is Time {
-  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|[+-]\d{2}:\d{2})$/.test(s) && !Number.isNaN(Date.parse(s));
+  if (typeof s !== 'string') return false;
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,3})?(Z|[+-](\d{2}):(\d{2}))$/.exec(s);
+  if (!m || !isLocalDate(m[1])) return false;
+  if (+m[2] > 23 || +m[3] > 59 || +m[4] > 59) return false;
+  if (m[6] !== 'Z' && (+m[7] > 14 || +m[8] > 59)) return false;
+  return !Number.isNaN(Date.parse(s));
 }
 
 /** Pure calendar arithmetic (UTC date parts), so daylight-saving changes cannot shift a date. */

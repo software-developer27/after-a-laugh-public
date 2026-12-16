@@ -1,4 +1,4 @@
-Project: after-the-laugh | Step: 07 (fix round, v2) | Date: 2026-12-15 | Model: Opus 5.5
+Project: after-the-laugh | Step: 07 (review round 3, v3) | Date: 2026-12-16 | Model: Opus 5.5
 
 # After the Laugh (app), version D
 
@@ -44,7 +44,7 @@ src/preview/presets.ts      the 34 preview presets, built by walking real sittin
 src/ui/                     screens, the practice-screen runner (ui/run), components (ui/kit.tsx), Inspector
 tests/                      unit tests (Node test runner via scripts/run-tests.mjs)
 e2e/                        Playwright: walkthrough.spec.ts (step 06 list), acceptance.spec.ts (spec §14 P lines),
-                            fixes.spec.ts (step 07 review fixes)
+                            fixes.spec.ts (step 07 review fixes), round3.spec.ts (review round 3)
 ```
 
 **A new app changes `protocol.ts`, `register.ts`, the icon and the accent colour**, and adapts `engine/flows.ts` where its course differs. Everything else is meant to be reused (this app is the starter for the next project).
@@ -55,8 +55,8 @@ How a sitting works: `buildSteps(ctx, store, answers)` returns the step list for
 
 ## Checks
 
-- `npm run check`: 97 unit tests, run in two time zones, including a test for every rule R1 to R41 (DST, time-zone change, month and year ends, midnight), copy rules (banned words, no "!", emoji or "%"), backup round-trip and merge, damaged data, all 34 presets, and one regression test per review finding (`tests/fixes.test.ts`).
-- `npm run e2e`: 36 browser checks. The step 06 walk-through (first open, safety screen, a full first aid with ratings, Stop with "I feel unwell" and with "It stirred up too much", backup export and import, theme switch, reload during the pause, offline reload), the P lines of the acceptance checklist, and the review fixes: skip link, rating row from 320 to 720 px, radio groups by keyboard, blocked and full storage, two open copies, Pause then reload during the 20-second pause, a step that needs its words, light at 200% text, and axe (WCAG A and AA) on 36 routes in light and dark.
+- `npm run check`: 113 unit tests, run in two time zones, including a test for every rule R1 to R41 (DST, time-zone change, month and year ends, midnight), copy rules (banned words, no "!", emoji or "%"), backup round-trip and merge, damaged data, all 34 presets, and one regression test per review finding (`tests/fixes.test.ts`, `tests/round3.test.ts`).
+- `npm run e2e`: 43 browser checks. The step 06 walk-through (first open, safety screen, a full first aid with ratings, Stop with "I feel unwell" and with "It stirred up too much", backup export and import, theme switch, reload during the pause, offline reload), the P lines of the acceptance checklist, and the review fixes: skip link, rating row from 320 to 720 px, radio groups by keyboard, blocked and full storage, two open copies, Pause then reload during the 20-second pause, a step that needs its words, light at 200% text, and axe (WCAG A and AA) on 36 routes in light and dark. Round 3 (`e2e/round3.spec.ts`): a blank `#/write`, the closed course, R29 by address, 44 px tap areas on links, the plan time hint, TH8 with its question, and unsaved typing when another copy saves.
 - Results line by line: `docs/ACCEPTANCE.md`.
 
 ## Deviations from the spec
@@ -94,6 +94,16 @@ Builder choices in v2:
 24. **A step needs its words**: "Save the step" stays inactive while "If I…" is empty; a quiet "Skip this step" ends the sitting the same way as on the five ticks.
 25. **Opening Getting back to things from Course changes nothing**; the part opens again only when a new step is saved. A closed part with three steps is shown, not offered.
 
+Builder choices in v3 (review round 3):
+26. **A daily writing is never deleted by the clock.** One left open on an earlier day is not offered as "Carry on"; one still in progress comes back through R10 "Pick up where you left off?". It goes only when daily writing ends (another mode, or the course closed). v2 deleted it at midnight, even while someone was typing.
+27. **Two open copies, refined:** if the other copy saves while this one has typing not yet saved, this copy keeps its newer drafts on top of the other copy's data and saves the result, so neither loses writing.
+28. **Undo is three-way:** a field goes back only if the skip or the mode change changed it and nothing changed it since.
+29. **Plain links** (emergency numbers, "Set region", "Change", "Who should check first") have 12 px above and below, a tap area of about 44 px. Inside a sentence this does not move the lines.
+30. **Dark theme:** focus rings and the selected border use a lighter teal (`--ring`, #5FB0AC), at least 3:1 against every neighbouring colour. Buttons keep the old teal so white text stays at 4.6:1.
+31. **R8 "today"** compares where the device is now: a part counts as finished today when its moment falls on today's date here (spec §5 intro). Other dates stay the date where the person was.
+32. **Two optional fields**, so v2 data and backups still load: `drafts[*].editedAt` (R34 counts 24 hours from the last edit, not from moving between screens) and `cards[*].doneOn` (every day a card was finished, for R30 practice days).
+33. **R15:** a TH page offered and skipped is not offered again in a later part ("no page offered twice"). **R28:** the TH8 link after "Not for me" on the letter also appears in the daily writing and X24, and shows the page's question.
+
 ## Known limitations
 
 - Phone checks (checklist line 40: iPhone and Android, .ics in the calendar, the Home Screen tip) cannot be done in this build environment.
@@ -108,6 +118,9 @@ Builder choices in v2:
 - Psychologist review of all content and safety screens, especially TH1 to TH8 (new text), Getting back to things (scope note, examples, helper list, five ticks, compare) and B6.
 - Region-specific help routes on About are generic and `[unverified]`; recheck every emergency and crisis number before each release (checked 2026-12-08 per spec; 116 123 checked on europa.eu 2026-12-15).
 - Build the public release with `VITE_INSPECTOR=off`.
+- The backup reminder can show on Home while a sitting is left open. R30 says "never during any sitting"; this build reads that as the sitting screens, where it never shows. Hiding it whenever a draft exists could hold it back for weeks.
+- The emergency line follows R36 (owner decision 2026-12-09), not "every screen except practice". The Stop question has none; its "I feel unwell" leads to the settle screen with the numbers.
+- PROTOCOL_SPEC_D.md still describes Slovenia, the one-row rating pad from 360 px and the old crisis lines. The owner decisions are in this README; the spec should be brought in line before the next build.
 - EU and US lawyer review of the claims; "based on" wording against the final copy.
 - Set `VITE_SUPPORT_URL` when the checkout exists; check Play's rule before a Play build with the link.
 - LANGUAGE_AND_SAFETY §4.5 should be updated to the owner's emergency-line placement (spec conflict 2).

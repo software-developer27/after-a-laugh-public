@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react';
 import { CARDS, LOG, PARTS, SB, SUMMARY, X22, CHOICE_TEXT, ROUTE } from '../../data/protocol';
 import type { PartId, Rating, Store } from '../../storage/schema';
-import { dateOf, fmtDay, fmtLong, localDate } from '../../engine/dates';
+import { dateOf, fmtDay, fmtLong, localDate, ms } from '../../engine/dates';
 import { fmt } from '../../engine/text';
 import { deleteWriting, setX22Outcome } from '../../engine/actions';
 import { useApp } from '../../state/app';
@@ -53,7 +53,8 @@ function rows(s: Store): Row[] {
       st.compare?.learned ? fmt(LOG.learned, { v: st.compare.learned }) : '',
     ].filter(Boolean) });
   }
-  return out.sort((a, b) => (a.at < b.at ? 1 : -1));
+  // Newest first by moment in time, not by text (review round 3, unknown 16, Sonnet 6).
+  return out.sort((a, b) => ms(b.at) - ms(a.at));
 }
 
 export function Log() {

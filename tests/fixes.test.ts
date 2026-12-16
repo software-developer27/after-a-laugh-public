@@ -133,7 +133,8 @@ test('O6: a daily writing left open on an earlier day is not "Carry on" the next
   s = stopSitting(startSitting(s, ctx('daily'), {}, at('2026-12-15 19:00')), 'daily', 'justStopping', at('2026-12-15 19:05'));
   assert.equal(homeModel(s, at('2026-12-15 20:00')).state, 'H4');
   assert.notEqual(homeModel(s, at('2026-12-17 09:00')).state, 'H4');
-  assert.equal(dropStaleDaily(s, at('2026-12-16 09:00')).drafts.daily, undefined);
+  // Round 3 (Sonnet 1, R10): it is no longer offered as Carry on, but it is never deleted by the clock.
+  assert.ok(dropStaleDaily(s, at('2026-12-16 09:00')).drafts.daily, 'kept the next day');
   assert.ok(dropStaleDaily(s, at('2026-12-15 21:00')).drafts.daily, 'kept on the same day');
 });
 

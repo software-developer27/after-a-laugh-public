@@ -155,7 +155,7 @@ export function RatingView({ step, a, set, next, label }: SP & { step: RatingSte
         {step.th8 && v === 'notForMe' ? (
           <>
             {!showTh8 ? <Btn kind="quiet" onClick={() => setShowTh8(true)}>{TH_SLOT.th8Link}</Btn> : (
-              <div className="card-soft"><h2>{th8.title}</h2><p className="muted">{TH_LEAD}</p><Paras paras={th8.paras} /><p className="muted">{TH_TAIL}</p></div>
+              <div className="card-soft" data-testid="th8-inline"><h2>{th8.title}</h2><p className="muted">{TH_LEAD}</p><Paras paras={th8.paras} /><p className="font-medium">{th8.question}</p><p className="muted">{TH_TAIL}</p></div>
             )}
             <Forward label={label} onClick={next} />
           </>
@@ -336,7 +336,7 @@ function X17End({ a, set, next, label, ctxKey }: SP) {
   const [line, setLine] = useState('');
   const [msg, setMsg] = useState('');
   // No lookbehind: older Safari (before 16.4) cannot parse it and the whole app would fail to load (review U6).
-  const sentences = useMemo(() => ((a['w:x17.s1.a'] ?? '').match(/[^.?;:\n]+[.?;:]?/g) ?? []).map((x) => x.trim()).filter((x) => x.length > 1), [a]);
+  const sentences = useMemo(() => ((a['w:x17.s1.a'] ?? '').match(/[^.?!;:\n]+[.?!;:]?/g) ?? []).map((x) => x.trim()).filter((x) => x.length > 1), [a]);
   const keepOn = store.settings.keepWriting;
   return (
     <div className="flex flex-col gap-4">

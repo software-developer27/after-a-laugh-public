@@ -43,7 +43,8 @@ export function Sitting({ ctxKey, auto }: { ctxKey: string; auto?: boolean }) {
     if (ctx && !draft && auto && !started.current) { started.current = true; update((s, e) => startSitting(s, ctx, {}, e)); }
   }, [ctx, draft, auto, update]);
   if (!ctx) return <Navigate to="/" replace />;
-  if (!draft) return auto ? null : <Navigate to={fallback(ctx)} replace />;
+  // Started here but the draft is gone (finished in another copy, or no longer allowed): go back, never a blank page.
+  if (!draft) return auto && !started.current ? null : <Navigate to={fallback(ctx)} replace />;
 
   const steps = buildSteps(ctx, store, draft.answers);
   const i = Math.max(0, Math.min(draft.stepIndex, steps.length - 1));

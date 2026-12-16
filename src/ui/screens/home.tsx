@@ -43,7 +43,7 @@ export function Home() {
   const nav = useNavigate();
   const m = homeModel(store, env(), device);
   const [session, setSession] = useState<Main | null>(() => (m.main.kind === 'gentle' || m.main.kind === 'stuck' ? m.main : null));
-  const [undo, setUndo] = useState<Store | null>(null);
+  const [undo, setUndo] = useState<{ before: Store; after: Store } | null>(null);
   const exp = useExport();
   useEffect(() => {
     const t = localDate(new Date());
@@ -55,11 +55,11 @@ export function Home() {
   const startD1 = () => { update((s, e) => (s.drafts['part:d1'] ? s : startSitting(s, { kind: 'part', part: 'd1' }, {}, e))); nav('/part/d1/run'); };
   const carry = (key: string) => { const c = parseCtx(key) as Ctx; update((s, e) => startSitting(s, c, {}, e)); nav(runRoute(c)); };
   const shorter = (p: PartId) => { update((s, e) => startSitting(s, { kind: 'part', part: p }, { fresh: true, shorter: true }, e)); nav(`/part/${p}/run`); };
-  const stopDaily = () => { setUndo(store); update((s, e) => switchMode(s, 'checkins', e).store); };
+  const stopDaily = () => { const before = store; const after = update((s, e) => switchMode(s, 'checkins', e).store); setUndo({ before, after }); };
 
   return (
     <Screen title={HOME.heading} kind="home">
-      {undo ? <UndoBar text={T.dailyStopped} onUndo={() => { update((s) => restoreFrom(s, undo, { goOn: true })); setUndo(null); }} onDone={() => setUndo(null)} /> : null}
+      {undo ? <UndoBar text={T.dailyStopped} onUndo={() => { update((s) => restoreFrom(s, undo.before, undo.after)); setUndo(null); }} onDone={() => setUndo(null)} /> : null}
       <section className="card" data-testid="home-main" data-state={session ? (session.kind === 'gentle' ? 'H5' : 'H6') : m.state}>
         <MainCard main={main} startD1={startD1} carry={carry} shorter={shorter} stopDaily={stopDaily}
           dismiss={() => setSession(null)} skipStuck={(key, part) => { update((s, e) => (part ? skipPart(s, part, e) : discardDraft(s, key, e))); setSession(null); }} />

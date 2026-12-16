@@ -55,6 +55,8 @@ export interface Draft {
   context: string; stepIndex: number; answers: Record<string, string>;
   pauseEndsAt: Time | null; pauseHeldMs: number | null; lastChangeAt: Time; startedAt: Time;
   status: 'inProgress' | 'leftOpen';
+  /** Last change to free writing (R34 counts 24 hours from here). Missing in drafts from before v3. */
+  editedAt?: Time;
 }
 export type LineKind = 'calm1' | 'calm2' | 'calm3' | 'nothing' | 'later' | 'own';
 export type StepsBackStatus = 'notStarted' | 'added' | 'declined' | 'active' | 'closed';
@@ -76,7 +78,8 @@ export interface Store {
   lineLab: { at: Time; scene: 1 | 2 | 3; choice: 'calm' | 'nothing' | 'later' | 'own'; ownText?: string }[];
   bodyMap: { at: Time; areas: ('face' | 'throat' | 'chest' | 'stomach' | 'hands' | 'elsewhere' | 'nowhere')[]; context: string }[];
   helpers: { at: Time; ticked: ('goingOver' | 'quiet' | 'stayingAway' | 'blaming' | 'hitBack' | 'preparing' | 'none')[]; picked: string | null }[];
-  cards: Record<string, { firstOpenedAt: Time; lastOpenedAt: Time; finishedAt: Time | null; rotation?: number }>;
+  /** doneOn: every local date the card was finished (R30 practice days); missing in data from before v3. */
+  cards: Record<string, { firstOpenedAt: Time; lastOpenedAt: Time; finishedAt: Time | null; rotation?: number; doneOn?: LocalDate[] }>;
   shelf: { lastCardType: CardType | null; notForMe: { type: CardType; at: Time }[]; passedOver: { cardId: string; at: Time }[] };
   stepsBack: {
     status: StepsBackStatus; offeredAt: Time | null; addedAt: Time | null; closedAt: Time | null;
@@ -146,9 +149,10 @@ const rec = (inner: V, keyOk: (k: string) => boolean = () => true): V => (v, p, 
 const obj = (shape: Record<string, OptV>): V => (v, p, e) => {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return fail(e, p, 'object expected');
   const o = v as Record<string, unknown>;
-  for (const k of Object.keys(o)) if (!(k in shape)) fail(e, `${p}.${k}`, 'unknown field');
+  // Own properties only: names like constructor or __proto__ are unknown fields here (review round 3, unknown 10).
+  for (const k of Object.keys(o)) if (!Object.hasOwn(shape, k)) fail(e, `${p}.${k}`, 'unknown field');
   for (const [k, f] of Object.entries(shape)) {
-    if (!(k in o)) { if (!f[OPT]) fail(e, `${p}.${k}`, 'missing'); continue; }
+    if (!Object.hasOwn(o, k)) { if (!f[OPT]) fail(e, `${p}.${k}`, 'missing'); continue; }
     f(o[k], `${p}.${k}`, e);
   }
 };
@@ -191,7 +195,7 @@ const ratingContext = oneOf(
 );
 const draft = obj({
   context: str, stepIndex: int(0, 999), answers: rec(str), pauseEndsAt: nul(time), pauseHeldMs: nul(num),
-  lastChangeAt: time, startedAt: time, status: lit('inProgress', 'leftOpen'),
+  lastChangeAt: time, startedAt: time, status: lit('inProgress', 'leftOpen'), editedAt: opt(time),
 });
 
 /** Every field except `drafts`, as written to a backup (in this order after the four header keys). */
@@ -216,7 +220,7 @@ export const storeShape = {
   lineLab: arr(obj({ at: time, scene: lit(1, 2, 3), choice: lit('calm', 'nothing', 'later', 'own'), ownText: opt(str) })),
   bodyMap: arr(obj({ at: time, areas: arr(lit('face', 'throat', 'chest', 'stomach', 'hands', 'elsewhere', 'nowhere')), context: str })),
   helpers: arr(obj({ at: time, ticked: arr(lit('goingOver', 'quiet', 'stayingAway', 'blaming', 'hitBack', 'preparing', 'none')), picked: nul(str) })),
-  cards: rec(obj({ firstOpenedAt: time, lastOpenedAt: time, finishedAt: nul(time), rotation: opt(int(0, 1_000_000)) })),
+  cards: rec(obj({ firstOpenedAt: time, lastOpenedAt: time, finishedAt: nul(time), rotation: opt(int(0, 1_000_000)), doneOn: opt(arr(date)) })),
   shelf: obj({ lastCardType: nul(cardType), notForMe: arr(obj({ type: cardType, at: time })), passedOver: arr(obj({ cardId: str, at: time })) }),
   stepsBack: obj({
     status: lit('notStarted', 'added', 'declined', 'active', 'closed'), offeredAt: nul(time), addedAt: nul(time), closedAt: nul(time),
@@ -245,6 +249,15 @@ function crossCheck(v: unknown, errs: string[]) {
   sb.steps.forEach((st, i) => { if (st.n !== i + 1) errs.push(`stepsBack.steps[${i}].n: must be ${i + 1}`); });
   if (sb.status === 'closed' && !sb.closedAt) errs.push('stepsBack.closedAt: needed when closed');
   if ((sb.status === 'active') && sb.steps.length === 0) errs.push('stepsBack.status: active needs a step');
+  sb.steps.forEach((st, i) => { if (!st.what.trim()) errs.push(`stepsBack.steps[${i}].what: empty`); });
+  // Each measure has its own values and moments (review round 3, unknown 10).
+  (v as Store).ratings.forEach((r, i) => {
+    const num = typeof r.value === 'number' || r.value === 'skip';
+    const ok = r.measure === 'M1' ? num && (r.moment === 'start' || r.moment === 'end' || r.moment === 'once') // once: Close the course
+      : r.measure === 'M2' ? num && r.moment === 'once'
+      : (r.value === 'yes' || r.value === 'notSure' || r.value === 'notForMe' || r.value === 'skip') && r.moment === 'once';
+    if (!ok) errs.push(`ratings[${i}]: value or moment does not fit ${r.measure}`);
+  });
 }
 
 export function validateStore(v: unknown): string[] {

@@ -96,7 +96,12 @@ export function mergeWith(cur: Store, inc: Omit<Store, 'drafts'>): Store {
   if (i.goOn && (!s.goOn || t0(i.goOn.chosenAt) > t0(s.goOn.chosenAt))) s.goOn = i.goOn;
   if (t0(i.course.closedAt) > t0(s.course.closedAt)) s.course = i.course;
   if (i.chosenLine && (!s.chosenLine || t0(i.chosenLine.at) > t0(s.chosenLine.at))) s.chosenLine = i.chosenLine;
-  for (const [id, c] of Object.entries(i.cards)) { const m = s.cards[id]; if (!m || t0(c.lastOpenedAt) > t0(m.lastOpenedAt)) s.cards[id] = c; }
+  for (const [id, c] of Object.entries(i.cards)) {
+    const m = s.cards[id];
+    const days = [...new Set([...(m?.doneOn ?? []), ...(c.doneOn ?? [])])].sort();
+    if (!m || t0(c.lastOpenedAt) > t0(m.lastOpenedAt)) s.cards[id] = c;
+    if (days.length) s.cards[id] = { ...s.cards[id], doneOn: days };
+  }
   s.lineLab = union(s.lineLab, i.lineLab);
   s.bodyMap = union(s.bodyMap, i.bodyMap);
   s.helpers = union(s.helpers, i.helpers);

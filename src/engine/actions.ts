@@ -5,7 +5,7 @@ import {
   emptyStore, PART_IDS, type CardType, type Draft, type LineKind, type MainExercise, type Mode, type PartId,
   type Rating, type RatingContext, type Route, type Step, type Store,
 } from '../storage/schema';
-import { addDays, isoLocal, maxDate, ms, type LocalDate } from './dates';
+import { addDays, dateOf, isoLocal, maxDate, ms, type LocalDate } from './dates';
 import { buildSteps, chDefault, parseList, thOffer, writingKeys } from './flows';
 import { ctxKey, parseCtx, type Ctx } from './context';
 import { buildIcs, icsEvent, icsFileName, type IcsEvent } from './ics';
@@ -17,10 +17,14 @@ import { LINE_LAB, LINE_TEXT, X6 } from '../data/protocol';
 const clone = <T>(x: T): T => structuredClone(x);
 const nowT = (env: Env) => isoLocal(env.now);
 
-export function cardType(cardId: string, s: Store): CardType {
+export function cardType(cardId: string, s: Store, a?: Record<string, string>): CardType {
   const c = CARDS.find((x) => x.id === cardId);
   if (!c) return 'letter';
-  if (c.type === 'route') return s.lastRoute === 'check' ? 'skillDrill' : 'letter';
+  if (c.type === 'route') {
+    // In a sitting: the route chosen or switched to now (review round 3, unknown 15). Outside one: the last route.
+    const r = a ? (a.route || a._route || (s.routeOrder === 'checkFirst' ? 'check' : 'letter')) : s.lastRoute;
+    return r === 'check' ? 'skillDrill' : 'letter';
+  }
   return c.type;
 }
 const exerciseCardType = (ex: MainExercise): CardType => CARDS.find((c) => c.exercise === ex)?.type as CardType;
@@ -57,7 +61,8 @@ export function startSitting(s0: Store, ctx: Ctx, o: StartOpts, env: Env): Store
   if (existing && !o.fresh) {
     existing.status = 'inProgress';
     existing.lastChangeAt = t;
-    if (ctx.kind === 'part') s.parts[ctx.part].status = 'inProgress';
+    // A part done before stays done while it is done again (review round 3, Sonnet 2).
+    if (ctx.kind === 'part' && !s.parts[ctx.part].attempts.some((x) => x.finishedAt)) s.parts[ctx.part].status = 'inProgress';
     return s;
   }
   if (existing && o.fresh && ctx.kind === 'part') {
@@ -114,7 +119,7 @@ export function startSitting(s0: Store, ctx: Ctx, o: StartOpts, env: Env): Store
     case 'card': {
       const c = s.cards[ctx.card];
       a._rot = String(c?.rotation ?? 0);
-      s.cards[ctx.card] = { firstOpenedAt: c?.firstOpenedAt ?? t, lastOpenedAt: t, finishedAt: c?.finishedAt ?? null, rotation: c?.rotation ?? 0 };
+      s.cards[ctx.card] = { firstOpenedAt: c?.firstOpenedAt ?? t, lastOpenedAt: t, finishedAt: c?.finishedAt ?? null, rotation: c?.rotation ?? 0, ...(c?.doneOn ? { doneOn: c.doneOn } : {}) };
       s.shelf.lastCardType = cardType(ctx.card, s);
       if (ctx.card === 'x24') {
         a._route = s.lastRoute ?? '';
@@ -165,8 +170,13 @@ export function setAnswers(s0: Store, key: string, patch: Record<string, string 
   const s = clone(s0);
   const d = s.drafts[key];
   if (!d) return s0;
-  for (const [k, v] of Object.entries(patch)) { if (v === null) delete d.answers[k]; else d.answers[k] = v; }
+  let edited = false;
+  for (const [k, v] of Object.entries(patch)) {
+    if (isFreeText(k) && (d.answers[k] ?? null) !== v) edited = true;
+    if (v === null) delete d.answers[k]; else d.answers[k] = v;
+  }
   d.lastChangeAt = nowT(env);
+  if (edited) d.editedAt = nowT(env); // R34 counts 24 hours from the last edit, not from moving between screens
   return s;
 }
 export function setStepIndex(s0: Store, key: string, i: number, env: Env): Store {
@@ -283,13 +293,14 @@ export function commitStep(s0: Store, key: string, step: StepDef, env: Env): Sto
 }
 
 function applyNotForMe(s: Store, ctx: Ctx, about: string, a: Record<string, string>, t: string) {
+  const ownType = ctx.kind === 'card' ? cardType(ctx.card, s, a) : null; // before routeOrder changes below
   if (about === 'route' || (ctx.kind === 'card' && ctx.card === 'x24')) {
     const r = (a.route as Route) || (a._route as Route) || 'letter';
     s.routeOrder = r === 'letter' ? 'checkFirst' : 'letterFirst';
     if (!s.seen.includes('askRoute')) s.seen.push('askRoute');
   }
   let type: CardType | null = null;
-  if (ctx.kind === 'card') type = cardType(ctx.card, s);
+  if (ctx.kind === 'card') type = ownType;
   else if (about && about !== 'route' && about !== 'steps') type = exerciseCardType(about as MainExercise);
   if (type) s.shelf.notForMe.push({ type, at: t });
 }
@@ -438,7 +449,7 @@ export function purgeOldWriting(s0: Store, env: Env): Store {
   let changed = false;
   const s = clone(s0);
   for (const d of Object.values(s.drafts)) {
-    if (env.now.getTime() - ms(d.lastChangeAt) >= limit) {
+    if (env.now.getTime() - ms(d.editedAt ?? d.lastChangeAt) >= limit) {
       const ks = Object.keys(d.answers).filter(isFreeText);
       if (ks.length) { dropKeys(d, ks); changed = true; }
     }
@@ -516,11 +527,13 @@ export function savePlan(s0: Store, key: string, target: PlanTarget, v: PlanValu
   let kind: 'part' | 'daily' | 'step' = 'part';
   const justThis = modeOf(s) === 'justThis';
   const defs = planDefaults(s0, key, target, env);
+  const shown = (d?: string | null): d is string => !!d && d >= defs.min && (!defs.max || d <= defs.max);
   const t = nowT(env);
   switch (target.type) {
     case 'part': {
       const r = s.parts[target.part];
-      if (how === 'skip') { r.plannedFor = justThis && !r.plannedFor ? null : r.plannedFor ?? defs.date; }
+      // Skip keeps the date the screen showed, so mode 3 to 1 gives tomorrow either way (review round 3, unknown 8).
+      if (how === 'skip') { r.plannedFor = justThis && !r.plannedFor ? null : r.plannedFor ?? (shown(v.date) ? v.date : defs.date); }
       else { r.plannedFor = v.date; r.plannedTime = v.time; r.place = v.place?.trim() || null; }
       r.updatedAt = t;
       if (how === 'calendar' && r.plannedFor) events.push(icsEvent('part', r.plannedFor, v.time ?? '19:00', v.alert, r.place));
@@ -530,7 +543,7 @@ export function savePlan(s0: Store, key: string, target: PlanTarget, v: PlanValu
       const p = key === 'part:d1' ? 'd2' : dailyPart(s0, target);
       const r = p ? s.parts[p] : null;
       if (r) {
-        if (how === 'skip') r.plannedFor = r.plannedFor ?? defs.date;
+        if (how === 'skip') r.plannedFor = r.plannedFor ?? (shown(v.date) ? v.date : defs.date);
         else { r.plannedFor = v.date; r.plannedTime = v.time; }
         r.updatedAt = t;
       }
@@ -669,9 +682,10 @@ export function finishSitting(s0: Store, key: string, env: Env): { store: Store;
     }
     case 'card': {
       const c = s.cards[ctx.card];
-      if (c) { c.finishedAt = t; c.rotation = (c.rotation ?? 0) + 1; }
+      if (c) { c.finishedAt = t; c.rotation = (c.rotation ?? 0) + 1; c.doneOn = [...new Set([...(c.doneOn ?? []), dateOf(t)])]; }
       if (ctx.card === 'x24' && Number(a._focus) === s.focusNext) s.focusNext = (s.focusNext + 1) % 7;
       if (ctx.card === 'x24' && (a.route === 'letter' || a.route === 'check' || a._route)) s.lastRoute = (a.route || a._route) as Route;
+      if (ctx.card === 'x24') s.shelf.lastCardType = cardType('x24', s, a);
       done = { route: ctx.card.startsWith('th') ? '#/ways' : '#/shelf', ctx };
       break;
     }
@@ -701,7 +715,10 @@ export function finishSitting(s0: Store, key: string, env: Env): { store: Store;
       break;
     case 'stepsWrite': {
       if (a['sbw.end'] === 'plan' && s.stepsBack.steps.length < 3) { done = { route: '#/', ctx, next: `steps:next:${ctx.n}` }; }
-      else { s.stepsBack.status = 'closed'; s.stepsBack.closedAt = t; done = { route: '#/steps/done?line=closed', ctx }; }
+      else {
+        s.stepsBack.status = 'closed'; s.stepsBack.closedAt = t;
+        done = { route: `#/steps/done?line=${s.stepsBack.steps.length >= 3 ? 'last' : 'closed'}`, ctx };
+      }
       break;
     }
   }
@@ -889,11 +906,16 @@ export function stampExport(s0: Store, env: Env): Store {
   return s;
 }
 /** A daily writing left open on an earlier day, or after the daily writing stopped, is dropped (review O6). */
+/**
+ * A daily writing draft goes only when daily writing itself has ended (another mode, or the course closed).
+ * Never by the clock: R10 offers an older one back ("Pick up where you left off?"), and a writing
+ * still open at midnight must not vanish (review round 3, Sonnet 1).
+ */
 export function dropStaleDaily(s0: Store, env: Env): Store {
   const d = s0.drafts.daily;
   if (!d) return s0;
   const e = s0.daily.find((x) => x.id === d.answers._daily);
-  const stale = !e || e.date < today(env.now) || modeOf(s0) !== 'checkinsDaily' || !!s0.course.closedAt;
+  const stale = !e || modeOf(s0) !== 'checkinsDaily' || !!s0.course.closedAt;
   return stale ? discardDraft(s0, 'daily', env) : s0;
 }
 export function patchReminders(s0: Store, patch: Partial<Store['reminders']>): Store {
@@ -939,10 +961,23 @@ export { PARTS };
  * Undo puts back only what the undone action changed (review O16, N21), so a save from another copy,
  * a tidy-up or a draft made in the 10 seconds is not lost.
  */
-export function restoreFrom(cur: Store, old: Store, o: { parts?: boolean; goOn?: boolean; drafts?: string[] }): Store {
-  const s = clone(cur);
-  if (o.parts) s.parts = clone(old.parts);
-  if (o.goOn) s.goOn = old.goOn ? clone(old.goOn) : null;
-  for (const k of o.drafts ?? []) { if (old.drafts[k]) s.drafts[k] = clone(old.drafts[k]); else delete s.drafts[k]; }
-  return s;
+export function restoreFrom(cur: Store, before: Store, after: Store): Store {
+  return undo3(cur, before, after) as Store;
+}
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** Three-way undo (review round 3, unknown 2): a field goes back only if the action changed it and nothing
+ *  changed it since. A change made meanwhile (another tab, a tidy-up) is kept. */
+function undo3(cur: unknown, before: unknown, after: unknown): unknown {
+  if (same(before, after)) return cur;
+  if (same(cur, after)) return clone(before);
+  if (isObj(cur) && isObj(before) && isObj(after)) {
+    const out: Record<string, unknown> = { ...cur };
+    for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
+      const v = undo3(cur[k], before[k], after[k]);
+      if (v === undefined) delete out[k]; else out[k] = v;
+    }
+    return out;
+  }
+  return cur;
 }

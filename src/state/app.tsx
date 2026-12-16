@@ -2,12 +2,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Store } from '../storage/schema';
 import { clearFrom, loadFrom, memoryKV, saveTo, type KV } from '../storage/storage';
-import { isoLocal } from '../engine/dates';
+import { isoLocal, localDate } from '../engine/dates';
 import { defaultUuid, type Env } from '../engine/env';
 import { FLAGS, INSPECTOR } from '../config';
 import { PRESETS } from '../preview/presets';
 import { dropStaleDaily, purgeOldWriting } from '../engine/actions';
-import { STORAGE_KEY, validateStore } from '../storage/schema';
+import { STORAGE_KEY, normalize, validateStore } from '../storage/schema';
+import { keepNewerDrafts } from '../engine/copies';
 import type { Device } from '../engine/home';
 
 export interface Boot {
@@ -52,6 +53,8 @@ interface Ctx {
   /** Another open copy wrote newer data and this copy took it over. */
   updatedElsewhere: boolean;
   dismissElsewhere: () => void;
+  /** Changes when the day changes or the app is shown again. */
+  clock: number;
 }
 const AppCtx = createContext<Ctx | null>(null);
 
@@ -77,6 +80,10 @@ export function AppProvider({ b, children }: { b: Boot; children: ReactNode }) {
   const [updatedElsewhere, setUpdatedElsewhere] = useState(false);
   const ref = useRef(store);
   const timer = useRef<number | null>(null);
+  const lastSaved = useRef(0);
+  // Bumped when the date changes or the app comes back into view, so Home and Course redraw for the new day (review round 3, Sonnet 5).
+  const [clock, setClock] = useState(0);
+  const day = useRef(localDate(new Date()));
   const env = useCallback((): Env => ({ now: new Date(), flags: FLAGS, speed: b.speed, uuid: defaultUuid }), [b.speed]);
   const device = useMemo(detectDevice, []);
 
@@ -84,6 +91,7 @@ export function AppProvider({ b, children }: { b: Boot; children: ReactNode }) {
     if (timer.current !== null) { clearTimeout(timer.current); timer.current = null; }
     if (damaged) return;
     const ok = saveTo(b.kv, ref.current);
+    if (ok) lastSaved.current = Date.now();
     failedRef.current = !ok;
     setSaveFailed((b.memoryOnly && !b.preview) || !ok);
   }, [b.kv, b.memoryOnly, b.preview, damaged]);
@@ -104,12 +112,17 @@ export function AppProvider({ b, children }: { b: Boot; children: ReactNode }) {
     // Hidden: save now. Visible again: read storage, in case another copy saved while this one was asleep (review N15).
     const onVis = () => {
       if (document.visibilityState === 'hidden') { flush(); return; }
+      setClock((c) => c + 1);
       try { adopt(b.kv.getItem(STORAGE_KEY)); } catch { /* storage blocked: the notice already shows */ }
     };
     addEventListener('pagehide', onHide);
     document.addEventListener('visibilitychange', onVis);
     // R34: with Keep off, writing older than 24 hours leaves the drafts. A daily writing from an earlier day goes too.
-    const tidy = () => update((s, e) => dropStaleDaily(purgeOldWriting(s, e), e));
+    const tidy = () => {
+      update((s, e) => dropStaleDaily(purgeOldWriting(s, e), e));
+      const d = localDate(new Date());
+      if (d !== day.current) { day.current = d; setClock((c) => c + 1); }
+    };
     tidy();
     const iv = window.setInterval(tidy, 60_000);
     // Two open copies (two tabs, or a tab and the installed app) share storage: take over what the other wrote (review O1, N15).
@@ -118,10 +131,14 @@ export function AppProvider({ b, children }: { b: Boot; children: ReactNode }) {
       try {
         const v = JSON.parse(raw);
         if (validateStore(v).length || JSON.stringify(v) === JSON.stringify(ref.current)) return;
-        if (timer.current !== null) { clearTimeout(timer.current); timer.current = null; }
-        ref.current = v as Store;
-        setStore(v as Store);
+        const theirs = normalize(v as Store);
+        // Edits here still waiting to be saved are kept on top of the other copy's data, then saved (review round 3, unknown 1).
+        const pending = timer.current !== null;
+        const r = pending ? keepNewerDrafts(theirs, ref.current, lastSaved.current) : { store: theirs, kept: false };
+        ref.current = r.store;
+        setStore(r.store);
         setUpdatedElsewhere(true);
+        if (pending) { if (timer.current !== null) clearTimeout(timer.current); timer.current = window.setTimeout(flush, 500); }
       } catch { /* not ours to fix here */ }
     }
     const onStorage = (ev: StorageEvent) => { if (ev.key === STORAGE_KEY) adopt(ev.newValue); };
@@ -137,8 +154,8 @@ export function AppProvider({ b, children }: { b: Boot; children: ReactNode }) {
   }, [b.kv]);
 
   const dismissElsewhere = useCallback(() => setUpdatedElsewhere(false), []);
-  const value = useMemo(() => ({ store, update, env, damaged, raw: b.raw, boot: b, device, resetDamaged, flush, saveFailed, updatedElsewhere, dismissElsewhere }),
-    [store, update, env, damaged, b, device, resetDamaged, flush, saveFailed, updatedElsewhere, dismissElsewhere]);
+  const value = useMemo(() => ({ store, update, env, damaged, raw: b.raw, boot: b, device, resetDamaged, flush, saveFailed, updatedElsewhere, dismissElsewhere, clock }),
+    [store, update, env, damaged, b, device, resetDamaged, flush, saveFailed, updatedElsewhere, dismissElsewhere, clock]);
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
 }
 

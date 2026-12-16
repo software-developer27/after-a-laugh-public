@@ -28,6 +28,7 @@ function Theme() {
 // Settings is open before consent too: the "Set your region" link sits in the footer of Check first (review U14).
 const OPEN = ['/welcome', '/entry', '/check-first', '/about', '/inspect', '/recover', '/settings'];
 const STEPS_ROUTES = /^\/(steps|step\/)/;
+const SHELF_ROUTES = /^\/(shelf|ways|card\/)/;
 function Guard({ children }: { children: ReactNode }) {
   const { store, damaged } = useApp();
   const loc = useLocation();
@@ -36,6 +37,9 @@ function Guard({ children }: { children: ReactNode }) {
   if (!store.consent && !OPEN.includes(loc.pathname)) return <Navigate to="/welcome" replace />;
   // Build stage 1 (VITE_STEPS_BACK=off): every Steps back screen is hidden.
   if (!FLAGS.stepsBack && STEPS_ROUTES.test(loc.pathname)) return <Navigate to="/" replace />;
+  // R29: the shelf, Ways and their cards come after first aid, also when an address is typed (review round 3, unknown 23).
+  const d1 = store.parts.d1.status;
+  if (SHELF_ROUTES.test(loc.pathname) && d1 !== 'finished' && d1 !== 'leftOpen') return <Navigate to="/" replace />;
   return <>{children}</>;
 }
 

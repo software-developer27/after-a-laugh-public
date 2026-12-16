@@ -46,8 +46,9 @@ function inProgressItems(s: Store, t: LocalDate): { key: string; ctx: Ctx; last:
     .map((d) => ({ key: d.context, ctx: parseCtx(d.context) as Ctx, last: d.lastChangeAt, status: d.status, d }))
     .filter((x) => x.ctx && isMainSitting(x.ctx))
     .filter((x) => x.ctx.kind !== 'part' || !isDone(s, x.ctx.part))
-    // a daily writing from an earlier day is not "in progress" any more (review O6)
-    .filter((x) => x.ctx.kind !== 'daily' || s.daily.some((e) => e.id === x.d.answers._daily && e.date >= t))
+    // A daily writing left open on an earlier day is not offered as "Carry on" (review O6); one still in progress
+    // is, through R10 "Pick up where you left off?" (review round 3, Sonnet 1). It is never deleted by the clock.
+    .filter((x) => x.ctx.kind !== 'daily' || x.status === 'inProgress' || s.daily.some((e) => e.id === x.d.answers._daily && e.date >= t))
     .sort((a, b) => ms(b.last) - ms(a.last))
     .map(({ key, ctx, last, status }) => ({ key, ctx, last, status }));
 }
@@ -89,6 +90,8 @@ export function practiceDays(s: Store): Set<LocalDate> {
   add(s.course.closedAt);
   for (const d of s.daily) add(d.finishedAt);
   for (const c of Object.values(s.cards)) add(c.finishedAt);
+  // A card done again keeps one finishedAt; doneOn keeps every day it was done (review round 3, unknown 18).
+  for (const c of Object.values(s.cards)) for (const d of c.doneOn ?? []) days.add(d);
   for (const k of s.kitRuns) add(k.finishedAt);
   for (const st of s.stepsBack.steps) { add(st.ticks.at); add(st.compare?.at); for (const l of st.log) add(l.at); }
   return days;
@@ -117,11 +120,15 @@ export function stepsCard(s: Store, env: Env): StepsCard | null {
   const t = today(env.now);
   const st = currentStep(s);
   if (!st) return { kind: 'first' };
-  if (s.reminders.quietDay === t && !hasDidOutcome(st)) return { kind: 'quiet', n: st.n };
   const lo = lastOutcome(st);
+  const card = ((): StepsCard | null => {
   if (lo === 'skipped') return st.n < 3 ? { kind: 'next', n: st.n } : null;
   if (hasDidOutcome(st)) return st.compare ? (st.n < 3 ? { kind: 'next', n: st.n } : null) : { kind: 'compare', n: st.n };
   return t < st.plannedFor ? { kind: 'planned', n: st.n, step: st } : { kind: 'due', n: st.n, step: st };
+  })();
+  // R33: on a quiet day the card shows only "Log it when you like", also when a compare is waiting (review round 3, unknown 9).
+  if (card && s.reminders.quietDay === t) return { kind: 'quiet', n: st.n };
+  return card;
 }
 
 export function homeModel(s: Store, env: Env, dev: Device = { iosSafari: false, standalone: false }): HomeModel {

@@ -7,7 +7,7 @@ import {
   thQuestion, thRead, x20, x8, X11_READ_LINE,
 } from '../data/protocol';
 import type { ChooseStep, CustomStep, KeepStep, PauseStep, PlanStep, RatingStep, StepDef, WriteStep } from '../data/protocol.types';
-import type { MainExercise, PartId, Route, Store } from '../storage/schema';
+import { PART_IDS, type MainExercise, type PartId, type Route, type Store } from '../storage/schema';
 import { fmt } from './text';
 import type { Ctx } from './context';
 
@@ -97,7 +97,9 @@ export const TH_SLOTS: Record<string, string[]> = {
 export function thOffer(store: Store, part: PartId, choice: MainExercise): string {
   const key = part === 'd3' || part === 'd4' ? `${part}:${choice}` : part;
   const list = TH_SLOTS[key] ?? [];
-  const unread = list.filter((id) => !store.thRead.some((r) => r.thId === id));
+  // R15 "no page offered twice": a page offered in an earlier sitting and skipped is not offered again (review round 3, unknown 13).
+  const offered = new Set(PART_IDS.flatMap((p) => store.parts[p].attempts.flatMap((x) => (x.thOffered ?? '').split('|'))));
+  const unread = list.filter((id) => !store.thRead.some((r) => r.thId === id) && !offered.has(id));
   if (part === 'd5' && unread.length === 2) return unread.join('|');
   return unread[0] ?? 'none';
 }
@@ -120,7 +122,7 @@ export function buildSteps(ctx: Ctx, store: Store, a: A): StepDef[] {
       const lead = fmt(FOCUS_LINE, { focus: FOCUS[Number(a._focus) || 0] });
       const s: StepDef[] = [];
       if (a._askRoute === '1') s.push(routeChoice(order, ROUTE.dailyAsk));
-      s.push(...routeSteps(r, { lead, prefill: a._prefill || undefined }), m3('route'));
+      s.push(...routeSteps(r, { lead, prefill: a._prefill || undefined }), m3('route', r === 'letter'));
       return s;
     }
     case 'close': return [m2(false), m1('once'), { ...X11, ...(a._x11read === '1' ? { paras: [X11_READ_LINE] } : {}) }, FOLLOW.ask,
@@ -170,7 +172,7 @@ export function buildSteps(ctx: Ctx, store: Store, a: A): StepDef[] {
     }
     case 'stepsEdit': return c3Steps(a, false);
     case 'stepsDate': return [c3When()];
-    case 'stepsWrite': return [withLead(X5.s1, undefined, a._prefill), X5.s2, X5.s5, X5.s7, m3('steps'), SB.writeEnd];
+    case 'stepsWrite': return [withLead(X5.s1, undefined, a._prefill), X5.s2, X5.s5, X5.s7, m3('steps'), ...(store.stepsBack.steps.length < 3 ? [SB.writeEnd] : [])];
   }
 }
 
@@ -250,7 +252,7 @@ function cardSteps(card: string, store: Store, a: A, firstRoute: Route, order: S
       const lead = fmt(FOCUS_LINE, { focus: FOCUS[Number(a._focus) || 0] });
       const s: StepDef[] = [];
       if (!a._route) s.push(routeChoice(order));
-      s.push(...routeSteps(r, { lead, prefill: a._prefill || undefined }), x8(rot), end);
+      s.push(...routeSteps(r, { lead, prefill: a._prefill || undefined }), x8(rot), m3('card', r === 'letter'));
       return s;
     }
     default: return [...exerciseSteps(card as MainExercise, false, a, store), end];

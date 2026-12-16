@@ -1,11 +1,11 @@
-Project: after-the-laugh | Step: 07 (fix round, v2) | Date: 2026-12-15 | Model: Opus 5.5
+Project: after-the-laugh | Step: 07 (review round 3, v3) | Date: 2026-12-16 | Model: Opus 5.5
 
 # Acceptance checklist (spec §14) with results
 
 Build: full version (stages 1 and 2), `VITE_STEPS_BACK=on`. U = unit test (`npm run check`), P = Playwright (`npm run e2e`), M = manual phone check.
 Result: **36 pass, 0 fail, 4 partly done** (line 40: the phone checks are for the owner; lines 9, 13 and 36 pass what was tested, but v1 marked them fuller than the checks were, see the notes).
 
-v2 reruns every line after the review fixes: `npm run check` (97 unit tests, two time zones) and `npm run e2e` (36 browser checks) both pass.
+v3 reruns every line after review round 3: `npm run check` (113 unit tests, two time zones) and `npm run e2e` (43 browser checks) both pass.
 
 | # | Kind | Result | Where it is checked / note |
 |---|---|---|---|
@@ -53,3 +53,7 @@ v2 reruns every line after the review fixes: `npm run check` (97 unit tests, two
 ## Review fixes in v2 (step 07)
 
 Four reviews (two ran the code, two read it) were checked one by one; 41 findings held and are fixed, each with a test (`tests/fixes.test.ts`, `e2e/fixes.spec.ts`). Kept as they are, with reasons: the gentle and stuck cards are not shown twice on the same day (R10, R13 say once a day); `focusNext` and `routeOrder` stay separate; a step's place stays with Keep off (it is part of the plan, not free writing); the rating pad's two rows below 600 px (deviation 6).
+
+## Review round 3 (v3)
+
+Three more reviews. Sonnet 5.5 ran the unit tests but not the browser checks. DeepSeek rebuilt the app on Tailwind 4, so its contrast, version and tooling findings were about its own port. One of its findings held: the Course overflow at 200% text, which the anonymous reviewer found too. The anonymous reviewer's findings were each checked against PROTOCOL_SPEC_D and the code. Fixed findings are listed in `docs/CHANGES_v3.md`, each with a test (`tests/round3.test.ts`, `e2e/round3.spec.ts`).

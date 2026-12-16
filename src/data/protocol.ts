@@ -723,6 +723,7 @@ export const PLAN = {
   x22: { heading: 'When will you do it?', title: 'when you will do it' },
   pickerRange: 'Pick a date between {from} and {to}.',
   fromToday: 'Pick today or a later date.',
+  timeHint: 'Pick a time.',
   saved: 'Saved.',
 };
 export const ICS = {

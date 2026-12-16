@@ -1,5 +1,5 @@
 // Date rules: R6 default dates, R7 ready, "the next part", modes. All dates are local calendar dates.
-import { addDays, dateOf, localDate, maxDate, type LocalDate } from './dates';
+import { addDays, dateOf, localDate, maxDate, ms, type LocalDate } from './dates';
 import { PART_IDS, type Mode, type PartId, type Store } from '../storage/schema';
 
 export const today = (now: Date): LocalDate => localDate(now);
@@ -53,11 +53,13 @@ export function isReady(s: Store, p: PartId, t: LocalDate): boolean {
   return d === null || t >= d;
 }
 
+/** "Today" in R8 is the device's date now; a finish counts when its moment falls on that date here (spec §5 intro). */
+const dayHere = (x: string) => localDate(new Date(ms(x)));
 export function partFinishedOn(s: Store, t: LocalDate): boolean {
-  return PART_IDS.some((p) => s.parts[p].attempts.some((a) => a.finishedAt && dateOf(a.finishedAt) === t));
+  return PART_IDS.some((p) => s.parts[p].attempts.some((a) => a.finishedAt && dayHere(a.finishedAt) === t));
 }
 export function closedOn(s: Store, t: LocalDate): boolean {
-  return !!s.course.closedAt && dateOf(s.course.closedAt) === t;
+  return !!s.course.closedAt && dayHere(s.course.closedAt) === t;
 }
 /** R8: a part (d1 to d5) or Close the course finished today. */
 export function partOrCloseFinishedToday(s: Store, t: LocalDate): boolean {

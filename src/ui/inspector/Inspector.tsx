@@ -18,7 +18,7 @@ const SCREENS: [string, string, string][] = [
   ['Before a gathering', '#/gathering', 'd2-ready'], ['Shelf', '#/shelf', 'd2-ready'], ['Ways', '#/ways', 'd2-ready'], ['A card (TH3)', '#/card/th3', 'd2-ready'],
   ['Log', '#/log', 'course-done'], ['Summary', '#/summary', 'course-done'], ['Settings', '#/settings', 'keep-off'], ['About', '#/about', 'consented'],
   ['Damaged data', '#/recover', 'damaged'], ['Steps back offer (in d3)', '#/part/d3/run', 'd3-steps-offer'], ['Steps back first step', '#/steps', 'steps-added'],
-  ['Step log', '#/step/1', 'step-due'], ['Step check', '#/step/1/check', 'step-compare-pending'], ['Step stuck', '#/', 'step-not-yet-twice'], ['Steps done', '#/course', 'steps-three-done'],
+  ['Step log', '#/step/1', 'step-due'], ['Step check', '#/step/1/check', 'step-compare-pending'], ['Step stuck', '#/', 'step-not-yet-twice'], ['Steps done', '#/steps/done?line=last', 'steps-three-done'],
 ];
 
 function flatten(v: unknown, path: string, out: [string, string][]) {
@@ -31,12 +31,13 @@ export function Inspector() {
   const { env } = useApp();
   const [q, setQ] = useState('');
   const strings = useMemo(() => { const out: [string, string][] = []; for (const [k, v] of Object.entries(P)) if (typeof v !== 'function') flatten(v, k, out); return out; }, []);
-  const tagOf = (key: string) => { const owner = STRING_OWNERS[key.split(/[.[]/)[0]]; const el = ELEMENTS.find((e) => e.id === owner); return { owner, tags: el?.tags ?? 'rule', review: NEEDS_REVIEW.includes(owner) }; };
+  const ownerOf = (key: string) => { const m = /^M\.(m\d)/.exec(key); if (m) return m[1].toUpperCase(); const t = /^TH\[(\d+)\]/.exec(key); if (t) return `TH${Number(t[1]) + 1}`; return STRING_OWNERS[key.split(/[.[]/)[0]]; };
+  const tagOf = (key: string) => { const owner = ownerOf(key); const el = ELEMENTS.find((e) => e.id === owner); return { owner, tags: el?.tags ?? 'rule', review: NEEDS_REVIEW.includes(owner) }; };
   const c1 = designChoiceCount(false), c2 = designChoiceCount(true);
   const f = env().flags;
   const link = (route: string, preset: string) => `?mode=preview&preset=${preset}&speed=10${route}`;
   return (
-    <main className="page py-6 text-[0.94rem] overflow-x-hidden" data-screen="inspect">
+    <main id="main" tabIndex={-1} className="page py-6 text-[0.94rem] overflow-x-hidden outline-none" data-screen="inspect">
       <h1 tabIndex={-1}>Inspector</h1>
       <section className="card-soft"><h2>Internal notices</h2><ul className="list-disc pl-5">{INTERNAL_NOTICES.map((n) => <li key={n}>{n}</li>)}</ul>
         <p>Flags: Steps back {f.stepsBack ? 'on' : 'off'}, distribution {f.web ? 'web' : 'play'}, support link {f.supportUrl ? 'set' : 'not set (hidden)'}.</p></section>
