@@ -4,7 +4,8 @@ import type { Store } from '../storage/schema';
 import { clearFrom, loadFrom, memoryKV, saveTo, type KV } from '../storage/storage';
 import { isoLocal, localDate } from '../engine/dates';
 import { defaultUuid, type Env } from '../engine/env';
-import { FLAGS, INSPECTOR } from '../config';
+import { COUNTS, FLAGS, INSPECTOR } from '../config';
+import { milestones } from '../engine/counts';
 import { PRESETS } from '../preview/presets';
 import { dropStaleDaily, purgeOldWriting } from '../engine/actions';
 import { STORAGE_KEY, normalize, validateStore } from '../storage/schema';
@@ -99,13 +100,17 @@ export function AppProvider({ b, children }: { b: Boot; children: ReactNode }) {
   const update = useCallback((f: (s: Store, e: Env) => Store) => {
     const next = f(ref.current, env());
     if (next !== ref.current) {
+      // Anonymous step counts: one word per step reached for the first time. No body, no cookie, no ID.
+      if (COUNTS && !b.preview && !import.meta.env.DEV) {
+        for (const w of milestones(ref.current, next)) { try { navigator.sendBeacon?.(`./api/count?e=${w}`); } catch { /* never block the app */ } }
+      }
       ref.current = next;
       setStore(next);
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = window.setTimeout(flush, 500);
     }
     return next;
-  }, [env, flush]);
+  }, [env, flush, b.preview]);
 
   useEffect(() => {
     const onHide = () => flush();

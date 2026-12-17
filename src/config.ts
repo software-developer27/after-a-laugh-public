@@ -14,6 +14,12 @@ export const FLAGS: Flags = {
   supportUrl: (env.VITE_SUPPORT_URL ?? '').trim(),
 };
 
+/**
+ * Anonymous step counts (owner decision B). off = a build with no counting at all: no sending, no switch, no words in About.
+ * Never sent in preview mode or in npm run dev (see state/app.tsx).
+ */
+export const COUNTS = (env.VITE_COUNTS ?? 'on') !== 'off';
+
 /** Inspector (#/inspect) and preview links: on for test and review builds, off for the public release (VITE_INSPECTOR=off). */
 export const INSPECTOR = (env.VITE_INSPECTOR ?? 'on') !== 'off';
 

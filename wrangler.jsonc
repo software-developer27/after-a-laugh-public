@@ -1,0 +1,12 @@
+// How Cloudflare publishes the app (deployment standards, "Hosting"). Read by `npx wrangler deploy`.
+{
+  // Must equal the Cloudflare project name. It becomes the address: afterlaugh.paulatims.workers.dev
+  // Choose it before the first deploy and never change it after launch: saved progress lives per address.
+  "name": "afterlaugh",
+  "compatibility_date": "2026-06-01",
+  // Handles /api/count; everything else is served from the built files.
+  "main": "worker/index.js",
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  // Create the KV namespace in the Cloudflare dashboard (Storage & Databases, KV, Create) and paste its ID here.
+  "kv_namespaces": [{ "binding": "COUNTS", "id": "PASTE_KV_NAMESPACE_ID_HERE" }]
+}

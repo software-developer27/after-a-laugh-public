@@ -1,7 +1,7 @@
 {
   "name": "after-the-laugh-app",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "type": "module",
   "description": "After the Laugh: a short, private workbook for when being laughed at still stings. Offline PWA, no backend.",
   "scripts": {
@@ -12,7 +12,8 @@
     "test": "node scripts/run-tests.mjs",
     "check": "npm run typecheck && npm run test && npm run build",
     "e2e": "playwright test",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "deploy:check": "wrangler deploy --dry-run"
   },
   "engines": {
     "node": ">=20"
@@ -35,6 +36,7 @@
     "tsx": "^4.23.16",
     "typescript": "5.9",
     "vite": "^7.3.8",
-    "vite-plugin-pwa": "^1.3.0"
+    "vite-plugin-pwa": "^1.3.0",
+    "wrangler": "^4.176.0"
   }
 }

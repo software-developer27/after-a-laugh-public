@@ -3,17 +3,28 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ABOUT, CHECK_FIRST, CRISIS, MEDIA, NOT_FOUND, RECOVER, SETTINGS, SETTLE_LINES, SOURCES, SUPPORT_LINE, T } from '../../data/protocol';
 import { giveConsent, setSettings, startSitting, stopSitting } from '../../engine/actions';
+import { COUNT_WORDS, countsOn } from '../../engine/counts';
 import { REGIONS } from '../../storage/schema';
 import { fmt } from '../../engine/text';
-import { BUILD_DATE, VERSION, showSupport } from '../../config';
+import { BUILD_DATE, COUNTS, VERSION, showSupport } from '../../config';
 import { download, useApp } from '../../state/app';
 import { Btn, Screen, Segmented, Segs, Tick } from '../kit';
 
 export function Welcome() {
+  const { store, update } = useApp();
   return (
     <Screen title={T.welcome.heading} kind="welcome" sub={T.welcome.line}>
       <p>{T.welcome.body}</p>
-      <p className="card-soft">{T.welcome.d2}</p>
+      {COUNTS ? (
+        <div className="card-soft" data-testid="counts-line">
+          <p>
+            {countsOn(store) ? T.counts.on : T.counts.off}{' '}
+            <button type="button" className="link-button" onClick={() => update((s) => setSettings(s, { counts: !countsOn(s) }))} data-testid="counts-toggle">
+              {countsOn(store) ? T.counts.turnOff : T.counts.turnOn}
+            </button>
+          </p>
+        </div>
+      ) : <p className="card-soft">{T.welcome.d2}</p>}
       <Btn kind="primary" to="/entry" testid="welcome-start">{T.welcome.start}</Btn>
       <Btn kind="quiet" to="/about">{T.welcome.about}</Btn>
     </Screen>
@@ -123,7 +134,16 @@ export function About() {
         <h2>{ABOUT.sourcesH}</h2>
         <ul className="flex flex-col gap-1">{SOURCES.map((s) => <li key={s.id}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></li>)}</ul>
       </section>
-      <section className="flex flex-col gap-2"><h2>{ABOUT.privacyH}</h2><p>{ABOUT.privacy}</p></section>
+      <section className="flex flex-col gap-2"><h2>{ABOUT.privacyH}</h2><p data-testid="about-privacy">{COUNTS ? ABOUT.privacyCounts : ABOUT.privacy}</p></section>
+      {COUNTS ? (
+        <section className="flex flex-col gap-2" data-testid="about-words">
+          <h2>{ABOUT.wordsH}</h2>
+          <ul className="flex flex-col gap-1">
+            {COUNT_WORDS.filter((w) => w !== 'steps' || f.stepsBack).map((w) => <li key={w}><code>{w}</code>: {ABOUT.words[w]}</li>)}
+          </ul>
+          <p className="muted">{ABOUT.wordsNote}</p>
+        </section>
+      ) : null}
       <section className="flex flex-col gap-2"><h2>{ABOUT.creditsH}</h2><p>{ABOUT.credits}</p><p className="sr-only">{MEDIA.length}</p></section>
       {showSupport(f) ? <SupportLine url={f.supportUrl} /> : null}
       <p className="muted text-sm">{fmt(ABOUT.version, { version: VERSION, date: BUILD_DATE || 'locally' })}</p>

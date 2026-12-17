@@ -1,7 +1,9 @@
 // Settings (§9.8): colours, region, keep what I write, how you're going on, dates, backup, delete everything.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { MODES, PARTS, SETTINGS } from '../../data/protocol';
+import { COUNTS } from '../../config';
+import { countsOn } from '../../engine/counts';
+import { MODES, PARTS, SETTINGS, T } from '../../data/protocol';
 import type { Store } from '../../storage/schema';
 import { PART_IDS, REGIONS } from '../../storage/schema';
 import { resetAll, setSettings } from '../../engine/actions';
@@ -44,6 +46,13 @@ export function Settings() {
           opts={REGIONS.map((r) => [r, SETTINGS.regions[r]])} />
         <p className="muted">{SETTINGS.regionNote}</p>
       </div>
+      {COUNTS ? (
+        <section className="flex flex-col gap-2">
+          <h2>{T.counts.setting}</h2>
+          <Tick checked={countsOn(store)} onChange={(v) => update((s) => setSettings(s, { counts: v }))} testid="counts-switch">{T.counts.setting}</Tick>
+          <p className="muted">{T.counts.note}</p>
+        </section>
+      ) : null}
       {/* Before consent Settings opens only for the region (from Check first); the rest needs the workbook started. */}
       {store.consent ? <>
       <section className="flex flex-col gap-2">

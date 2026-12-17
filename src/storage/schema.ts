@@ -63,7 +63,8 @@ export type StepsBackStatus = 'notStarted' | 'added' | 'declined' | 'active' | '
 
 export interface Store {
   schemaVersion: 1; app: 'after-the-laugh'; version: 'D'; createdAt: Time;
-  settings: { theme: 'system' | 'light' | 'dark'; region: Region; keepWriting: boolean };
+  /** counts: anonymous step counts (decision B). Missing in data from before v4, which means on. */
+  settings: { theme: 'system' | 'light' | 'dark'; region: Region; keepWriting: boolean; counts?: boolean };
   consent: { adult: true; selfHelp: true; pauseStop: true; at: Time } | null;
   goOn: { mode: Mode; chosenAt: Time; dailyFrom: LocalDate | null; dailyTo: LocalDate | null; dailyTime: string | null; history: { mode: Mode; at: Time }[] } | null;
   course: { closedAt: Time | null; followUps: 'yes' | 'no' | null };
@@ -108,7 +109,7 @@ function emptyPart(now: Time): PartRec {
 export function emptyStore(now: Time): Store {
   return {
     schemaVersion: 1, app: 'after-the-laugh', version: 'D', createdAt: now,
-    settings: { theme: 'system', region: 'unset', keepWriting: true },
+    settings: { theme: 'system', region: 'unset', keepWriting: true, counts: true },
     consent: null, goOn: null, course: { closedAt: null, followUps: null },
     parts: { d1: emptyPart(now), d2: emptyPart(now), d3: emptyPart(now), d4: emptyPart(now), d5: emptyPart(now) },
     daily: [], focusNext: 0, routeOrder: 'letterFirst', lastRoute: null,
@@ -202,7 +203,7 @@ const draft = obj({
 export const storeShape = {
   schemaVersion: lit(1), app: lit('after-the-laugh'), version: lit('D'), createdAt: time,
   // 'si' (Slovenia) was a region until 2026-12-15; old stores and backups still load and become 'eu' (normalize).
-  settings: obj({ theme: lit('system', 'light', 'dark'), region: lit('unset', 'eu', 'si', 'us'), keepWriting: bool }),
+  settings: obj({ theme: lit('system', 'light', 'dark'), region: lit('unset', 'eu', 'si', 'us'), keepWriting: bool, counts: opt(bool) }),
   consent: nul(obj({ adult: lit(true), selfHelp: lit(true), pauseStop: lit(true), at: time })),
   goOn: nul(obj({ mode, chosenAt: time, dailyFrom: nul(date), dailyTo: nul(date), dailyTime: nul(hhmm), history: arr(obj({ mode, at: time })) })),
   course: obj({ closedAt: nul(time), followUps: nul(lit('yes', 'no')) }),
