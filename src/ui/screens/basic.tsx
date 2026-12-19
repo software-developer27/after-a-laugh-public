@@ -1,7 +1,7 @@
 // Welcome, Entry (S1), Check first (S2), Stop (S4), Settle (S5), About (S8), Damaged data, Not found.
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ABOUT, CHECK_FIRST, CRISIS, MEDIA, NOT_FOUND, RECOVER, SETTINGS, SETTLE_LINES, SOURCES, SUPPORT_LINE, T } from '../../data/protocol';
+import { ABOUT, CHECK_FIRST, CRISIS, NOT_FOUND, RECOVER, SETTINGS, SETTLE_LINES, SOURCES, SUPPORT_LINE, T } from '../../data/protocol';
 import { giveConsent, setSettings, startSitting, stopSitting } from '../../engine/actions';
 import { COUNT_WORDS, countsOn } from '../../engine/counts';
 import { REGIONS } from '../../storage/schema';
@@ -144,7 +144,7 @@ export function About() {
           <p className="muted">{ABOUT.wordsNote}</p>
         </section>
       ) : null}
-      <section className="flex flex-col gap-2"><h2>{ABOUT.creditsH}</h2><p>{ABOUT.credits}</p><p className="sr-only">{MEDIA.length}</p></section>
+      <section className="flex flex-col gap-2"><h2>{ABOUT.creditsH}</h2><p>{ABOUT.credits}</p></section>
       {showSupport(f) ? <SupportLine url={f.supportUrl} /> : null}
       <p className="muted text-sm">{fmt(ABOUT.version, { version: VERSION, date: BUILD_DATE || 'locally' })}</p>
     </Screen>

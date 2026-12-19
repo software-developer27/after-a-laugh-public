@@ -159,7 +159,7 @@ export function PartIntro() {
       {r.plannedFor && !done && r.status !== 'skipped' && !isReady(store, p, t) ? <p className="muted">{fmt(INTRO.opens, { date: fmtLong(r.plannedFor) })}</p> : null}
       {ask?.kind === 'earlier' && earlier ? (
         <div className="card-soft" role="status">
-          <p>{fmt(T.earlierOpen.text, { earlier: PARTS[earlier].name })}</p>
+          <p>{fmt(T.earlierOpen.text, { earlier: PARTS[earlier].lower })}</p>
           <Btn kind="primary" onClick={() => { const g = ask.go; setAsk({ kind: 'limit', go: g }); if (!partOrCloseFinishedToday(store, t)) g(); }}>{T.earlierOpen.yes}</Btn>
           <Btn kind="secondary" onClick={() => { setAsk(null); nav(`/part/${earlier}`); }}>{fmt(T.earlierOpen.go, { earlierLower: PARTS[earlier].lower })}</Btn>
         </div>
@@ -240,7 +240,6 @@ export function PlanScreen() {
   return (
     <Screen title={heading} kind="plan">
       <PlanForm key={`${target}:${tg.type === 'daily' ? tg.withPart : ''}`} target={tg} ctxKey="plan" presetDate={preset} onDone={back} />
-      <p className="sr-only">{PLAN.saved}</p>
     </Screen>
   );
 }

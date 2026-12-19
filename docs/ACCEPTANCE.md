@@ -1,11 +1,13 @@
-Project: after-the-laugh | Step: 07 (step counts and Cloudflare, v4) | Date: 2026-12-17 | Model: Opus 5.5
+Project: after-the-laugh | Step: language review applied (v5) | Date: 2026-12-19 | Model: Opus 5.5
 
 # Acceptance checklist (spec §14) with results
 
 Build: full version (stages 1 and 2), `VITE_STEPS_BACK=on`. U = unit test (`npm run check`), P = Playwright (`npm run e2e`), M = manual phone check.
 Result: **36 pass, 0 fail, 4 partly done** (line 40: the phone checks are for the owner; lines 9, 13 and 36 pass what was tested, but v1 marked them fuller than the checks were, see the notes).
 
-v4 (version 1.4.0) reruns every line after adding anonymous step counts: `npm run check` (120 unit tests, two time zones) and `npm run e2e` (47 browser checks) both pass. Acceptance line 1 (no request outside the origin, no cookies) still passes: the step word goes to the app's own address.
+v5 (version 1.5.0) changes screen texts only (language review, `docs/CHANGES_v5.md`) and reruns every line: 120 unit tests in two time zones and 48 browser checks pass. Line 19 now fails if its screen is never reached; before, a changed heading would have skipped its checks.
+
+v4 (version 1.4.0) reran every line after adding anonymous step counts: `npm run check` (120 unit tests, two time zones) and `npm run e2e` (47 browser checks) both pass. Acceptance line 1 (no request outside the origin, no cookies) still passes: the step word goes to the app's own address.
 
 | # | Kind | Result | Where it is checked / note |
 |---|---|---|---|

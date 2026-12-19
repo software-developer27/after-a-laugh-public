@@ -23,7 +23,7 @@ test('first open, safety screen, first aid with ratings to the Done screen', asy
   await expect(page.locator('h1')).toHaveText('How strong is the sting right now?');
   const seen = await walk(page);
   expect(seen).toContain('Take a moment.');
-  await expect(page.locator('h1')).toHaveText('First aid is done');
+  await expect(page.locator('h1')).toHaveText("You've finished the first part");
   const s = await store(page);
   expect(s.parts.d1.status).toBe('finished');
   expect(s.ratings.filter((r: any) => r.measure === 'M1').map((r: any) => r.moment).sort()).toEqual(['end', 'start']);
@@ -70,7 +70,7 @@ test('backup export, delete everything, import with Replace', async ({ page }) =
   await expect(page.getByTestId('import-msg')).toHaveText("This file can't be read as an After the Laugh backup. Nothing was changed.");
   await page.getByTestId('import-file').setInputFiles(file as string);
   await page.getByTestId('import-replace').click();
-  await expect(page.getByTestId('import-msg')).toHaveText('Backup imported.');
+  await expect(page.getByTestId('import-msg')).toHaveText('Backup restored.');
   await page.waitForTimeout(700);
   const after = await store(page);
   expect(after.parts.d1).toEqual(before.parts.d1);
@@ -142,7 +142,7 @@ test('offline: after the first load, a reload opens the app and first aid can be
   for (let i = 0; i < 3; i++) await page.getByTestId(`entry-tick-${i}`).check();
   await page.getByTestId('entry-start').click();
   await walk(page);
-  await expect(page.locator('h1')).toHaveText('First aid is done');
+  await expect(page.locator('h1')).toHaveText("You've finished the first part");
   await context.setOffline(false);
   void KEY;
 });

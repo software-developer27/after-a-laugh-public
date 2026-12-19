@@ -145,7 +145,7 @@ test('13. every 0 to 10 rating has eleven buttons, end words and Skip; a skip is
   await page.getByTestId('entry-start').click();
   await expect(page.locator('.rating button')).toHaveCount(11);
   await expect(page.locator('main')).toContainText('0 no sting');
-  await expect(page.locator('main')).toContainText('10 the most sting');
+  await expect(page.locator('main')).toContainText('10 as strong as it gets');
   await expect(page.locator('input[type=range]')).toHaveCount(0);
   await page.getByTestId('rate-skip').click();
   await page.waitForTimeout(700);
@@ -157,7 +157,7 @@ test('15 and 18. Course opens the tapped part; Stop then "Just stopping" goes Ho
   await page.getByTestId('course-d4').click();
   await expect(page.locator('h1')).toHaveText('Follow-up 1');
   await page.getByTestId('intro-start').click();
-  await expect(page.locator('main')).toContainText('Check-in 1 is still open. Start this one anyway?');
+  await expect(page.locator('main')).toContainText("You haven't finished check-in 1 yet. Start this one anyway?");
   await page.goto(preview('d2-ready', '#/part/d2'));
   await page.getByTestId('intro-start').click();
   await page.getByTestId('rate-4').click();
@@ -173,12 +173,15 @@ test('15 and 18. Course opens the tapped part; Stop then "Just stopping" goes Ho
 
 test('19. GO shows three options, the first marked; Skip saves mode 1 and opens the plan step', async ({ page }) => {
   await page.goto(preview('d1-left-open', '#/part/d1/run'));
+  let asked = false;
   await walk(page, { max: 40, prefer: [] , check: async (p) => {
-    if ((await p.locator('h1').textContent()) === 'How would you like to go on?') {
+    if ((await p.locator('h1').textContent()) === 'How would you like to continue?') {
+      asked = true;
       await expect(p.getByTestId('opt-checkins')).toContainText('Not sure? Take this one.');
       await expect(p.locator('main button.choice')).toHaveCount(3);
     }
   } });
+  expect(asked).toBe(true); // a changed heading must fail here, not skip the checks above
 });
 
 test('23. CH default moves to option 2 when option 1 was done before; the option passed over comes first in Surprise me', async ({ page }) => {
@@ -192,7 +195,7 @@ test('23. CH default moves to option 2 when option 1 was done before; the option
   await expect(page.getByTestId('opt-x21')).toContainText('Not sure? Take this one.');
   await expect(page.getByTestId('opt-x13')).toContainText("You've done this before. Doing it again is fine.");
   await page.getByTestId('opt-x13').click();
-  await expect(page.locator('h1')).toHaveText('A letter from a fair witness');
+  await expect(page.locator('h1')).toHaveText('A letter from someone fair');
 });
 
 test('25 and 26. close link on Home; the offer appears in d3; Course lists Getting back to things', async ({ page }) => {

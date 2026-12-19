@@ -342,7 +342,7 @@ test('R24 step stuck after the second Not yet', () => {
   assert.equal(homeModel(s, at('2026-12-21 21:00')).state, 'H6', 'Home keeps offering it until a choice');
   assert.equal(homeModel(markStepStuck(s, 1), at('2026-12-21 21:00')).state === 'H6', false, 'gone once answered');
   const w = startSitting(s, ctx('steps:write:1'), {}, at('2026-12-21 20:01'));
-  assert.equal(w.drafts['steps:write:1'].answers._prefill, 'What got in the way of: say one sentence at the meeting');
+  assert.equal(w.drafts['steps:write:1'].answers._prefill, 'My step: say one sentence at the meeting. What got in the way?');
   assert.deepEqual(ids(w, 'steps:write:1'), ['x5.s1', 'x5.s2', 'x5.s5', 'x5.s7', 'm3', 'sbw.end']);
 });
 

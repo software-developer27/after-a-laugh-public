@@ -16,13 +16,13 @@ import { ChooseView, CustomView, KeepView, PlanView, RatingView, ReadView, TapVi
 
 function finishLabel(c: Ctx): string {
   switch (c.kind) {
-    case 'part': return c.part === 'd1' ? 'Finish first aid' : `Finish ${c.part === 'd2' ? 'check-in 1' : c.part === 'd3' ? 'check-in 2' : c.part === 'd4' ? 'follow-up 1' : 'follow-up 2'}`;
+    case 'part': return c.part === 'd1' ? 'Finish the first part' : `Finish ${c.part === 'd2' ? 'check-in 1' : c.part === 'd3' ? 'check-in 2' : c.part === 'd4' ? 'follow-up 1' : 'follow-up 2'}`;
     case 'daily': return "Finish today's writing";
-    case 'close': return 'Close the course for now';
-    case 'kit': return 'Finish the kit';
+    case 'close': return 'End the course for now';
+    case 'kit': return 'Finish';
     case 'card': return 'Finish this card';
     case 'stepsEdit': case 'stepsDate': return 'Save the step';
-    default: return 'Finish for now';
+    default: return 'Continue';
   }
 }
 

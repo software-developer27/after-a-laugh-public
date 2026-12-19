@@ -25,7 +25,7 @@ interface Row { at: string; title: string; lines: string[]; key: string }
 function rows(s: Store): Row[] {
   const out: Row[] = [];
   const nums = (r: ReturnType<typeof ratingsFor>) => [
-    r.s !== null || r.e !== null ? (r.s === 'skipped' && (r.e === null || r.e === 'skipped') ? LOG.stingSkipped : fmt(LOG.sting, { a: r.s ?? 'skipped', b: r.e ?? 'skipped' })) : '',
+    r.s !== null && r.e === null && r.s !== 'skipped' ? fmt(LOG.stingOnce, { a: r.s }) : r.s !== null || r.e !== null ? (r.s === 'skipped' && (r.e === null || r.e === 'skipped') ? LOG.stingSkipped : fmt(LOG.sting, { a: r.s ?? 'skipped', b: r.e ?? 'skipped' })) : '',
     r.m2 && r.m2 !== 'skipped' ? fmt(LOG.replay, { n: r.m2 }) : '',
     r.m3 ? fmt(LOG.worth, { v: LOG.worthV[r.m3] ?? r.m3 }) : '',
   ].filter(Boolean);
@@ -49,7 +49,8 @@ function rows(s: Store): Row[] {
       last ? fmt(LOG.outcome, { v: SB.outcomes[last.outcome] }) : LOG.notLogged,
       st.expectation ? fmt(LOG.expected, { v: st.expectation }) : '',
       st.compare?.comparedWith ? fmt(LOG.compared, { v: SB.compared[st.compare.comparedWith] }) : '',
-      fmt(LOG.sure, { a: String(st.sureBefore === 'skip' ? 'skipped' : st.sureBefore), b: st.compare?.sureAfter === undefined || st.compare?.sureAfter === null ? '–' : String(st.compare.sureAfter === 'skip' ? 'skipped' : st.compare.sureAfter) }),
+      // No expectation written: the question was never asked, so it is not shown as skipped.
+      !st.expectation ? '' : fmt(LOG.sure, { a: String(st.sureBefore === 'skip' ? 'skipped' : st.sureBefore), b: st.compare?.sureAfter === undefined || st.compare?.sureAfter === null ? 'not yet' : String(st.compare.sureAfter === 'skip' ? 'skipped' : st.compare.sureAfter) }),
       st.compare?.learned ? fmt(LOG.learned, { v: st.compare.learned }) : '',
     ].filter(Boolean) });
   }

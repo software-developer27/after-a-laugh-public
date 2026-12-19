@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import type { ChooseStep, CustomStep, KeepStep, ReadStep, RatingStep, StepDef, TapStep, WriteStep } from '../../data/protocol.types';
 import {
   B6, CHOICE_TEXT, CH, GO, KIT, LINE_LAB, M, MODES, MYTH, ROUTE, SB, SBO, T, TH, TH_LEAD, TH_SLOT, TH_TAIL, X12_AREAS, X17, X18, X6,
-  PARTS, CHECK_FIRST,
+  PARTS,
 } from '../../data/protocol';
 import type { MainExercise } from '../../storage/schema';
 import { deleteExercise, discardDraft, fieldKey, keepExercise, lineFromScene, saveLine } from '../../engine/actions';
@@ -62,7 +62,7 @@ export function WriteView({ step, a, set, next, label, ctxKey, switchRoute, fini
       ))}
       {step.examples ? (
         <div className="card-soft">
-          <ul className="list-disc pl-5 flex flex-col gap-1">{step.examples.map((x) => <li key={x}>If I {x}</li>)}</ul>
+          <ul className="list-disc pl-5 flex flex-col gap-1">{step.examples.map((x) => <li key={x}>I could {x}</li>)}</ul>
           {step.examplesNote ? <p>{step.examplesNote}</p> : null}
         </div>
       ) : null}
@@ -473,7 +473,6 @@ function Scope({ next, ctxKey }: SP) {
       <Btn kind="quiet" onClick={() => nav('/check-first')}>{SB.scope.checkFirst}</Btn>
       <Btn kind="primary" onClick={next} testid="forward">{SB.scope.next}</Btn>
       <Btn kind="quiet" onClick={notNow} testid="scope-not-now">{SB.scope.notNow}</Btn>
-      <p className="sr-only">{CHECK_FIRST.closing}</p>
     </div>
   );
 }

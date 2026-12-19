@@ -17,7 +17,7 @@ async function start(page: Page) {
 test('starting sends the one word "started": a POST with no body, to this site only', async ({ page, context }) => {
   const sent = beacons(page);
   await page.goto('./#/welcome');
-  await expect(page.getByTestId('counts-line')).toHaveText('Anonymous step counts: on. Nothing you enter leaves this device. Turn off');
+  await expect(page.getByTestId('counts-line')).toHaveText('Anonymous usage statistics: on. Nothing you enter leaves this device. Turn off');
   await page.goto('./#/entry');
   await start(page);
   expect(sent.map((x) => new URL(x.url).pathname + new URL(x.url).search)).toEqual(['/api/count?e=started']);
@@ -31,7 +31,7 @@ test('"Turn off" on the first screen: nothing is sent, and Settings shows it off
   const sent = beacons(page);
   await page.goto('./#/welcome');
   await page.getByTestId('counts-toggle').click();
-  await expect(page.getByTestId('counts-line')).toHaveText('Anonymous step counts: off. Nothing you enter leaves this device. Turn on');
+  await expect(page.getByTestId('counts-line')).toHaveText('Anonymous usage statistics: off. Nothing you enter leaves this device. Turn on');
   await page.goto('./#/entry');
   await start(page);
   expect(sent).toEqual([]);

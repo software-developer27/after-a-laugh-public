@@ -150,8 +150,8 @@ export function buildSteps(ctx: Ctx, store: Store, a: A): StepDef[] {
       const exp = st?.expectation ?? '';
       const s: StepDef[] = [
         { kind: 'write', id: 'c5.h', title: 'what happened', heading: SB.c5.heading, prompt: SB.c5.happened, fields: [{ id: 'a' }] },
-        { ...SB.c5.compare, prompt: fmt(SB.c5.compare.prompt ?? '', { expectation: exp }) },
-        { kind: 'rating', id: 'c5.m4', title: M.m4after.title, heading: SB.c5.heading, measure: 'M4', moment: 'after', question: fmt(M.m4after.question, { expectation: exp }), lo: M.m4after.lo, hi: M.m4after.hi },
+        { ...SB.c5.compare, prompt: exp ? fmt(SB.c5.compare.prompt ?? '', { expectation: exp }) : SB.c5.comparePlain },
+        ...(exp ? [{ kind: 'rating', id: 'c5.m4', title: M.m4after.title, heading: SB.c5.heading, measure: 'M4', moment: 'after', question: fmt(M.m4after.question, { expectation: exp }), lo: M.m4after.lo, hi: M.m4after.hi } as RatingStep] : []),
         { kind: 'write', id: 'c5.l', title: 'what you learned', heading: SB.c5.heading, prompt: SB.c5.learned, fields: [{ id: 'a' }] },
       ];
       if (ctx.n < 3) {
@@ -263,7 +263,7 @@ function cardSteps(card: string, store: Store, a: A, firstRoute: Route, order: S
 function c2pick(ticked: string[], a: A): ChooseStep {
   const opts = SB.c2a.options.filter((o) => ticked.includes(o.id) && o.id !== 'nothing')
     .map((o) => (o.id === 'other' && a['c2a:other'] ? { id: o.id, label: a['c2a:other'] } : { id: o.id, label: o.label }));
-  return { kind: 'choose', id: 'c2p', title: 'one to work with', heading: SB.pickHeading, options: opts, defaultId: opts.length === 1 ? opts[0].id : undefined };
+  return { kind: 'choose', id: 'c2p', title: 'one to start with', heading: SB.pickHeading, options: opts, defaultId: opts.length === 1 ? opts[0].id : undefined };
 }
 function c3When(): PlanStep { return plan('c3.when', PLAN.step.title, PLAN.step.heading, { type: 'step' }); }
 function c3Steps(a: A, first: boolean): StepDef[] {
@@ -276,7 +276,8 @@ function c3Steps(a: A, first: boolean): StepDef[] {
     fields: [{ id: 'a', label: SB.c3.expectField, placeholder: SB.c3.expectPlaceholder }], keepAlways: true };
   const sure: RatingStep = { kind: 'rating', id: 'c3.m4', title: M.m4before.title, heading: SB.c3.heading, measure: 'M4', moment: 'before',
     question: M.m4before.question, lo: M.m4before.lo, hi: M.m4before.hi, lead: (a['sb:c3.expect.a'] ?? '').trim() ? `I expect ${(a['sb:c3.expect.a'] ?? '').trim()}` : undefined };
-  return [what, expect, sure, SB.c3.helper, custom('c3ticks', 'c3.ticks', 'five ticks', SB.c3.ticksHeading), c3When()];
+  // No expectation written: nothing to be sure about, so the 0 to 10 question is left out.
+  return [what, expect, ...((a['sb:c3.expect.a'] ?? '').trim() ? [sure] : []), SB.c3.helper, custom('c3ticks', 'c3.ticks', 'a quick safety check', SB.c3.ticksHeading), c3When()];
 }
 
 /** Answer keys of free writing for one exercise (used by Keep or Delete). */

@@ -1,8 +1,8 @@
-Project: after-the-laugh | Step: 07 (step counts and Cloudflare, v4) | Date: 2026-12-17 | Model: Opus 5.5
+Project: after-the-laugh | Step: language review applied (v5) | Date: 2026-12-19 | Model: Opus 5.5
 
 # After the Laugh (app), version D
 
-A short, private workbook for adults who still feel the sting after being laughed at. Offline PWA, no accounts, no cookies. The only thing sent anywhere is an anonymous step word (owner decision B, below), which the person can turn off. Built from `PROTOCOL_SPEC_D.md` (version D, "A+ with choices"), full version including build stage 2 ("Getting back to things", called Steps back in the spec).
+A short, private workbook for adults who still feel the sting after being laughed at. Offline PWA, no accounts, no cookies. The only thing sent anywhere is an anonymous word (owner decision B, below), which the person can turn off. Built from `PROTOCOL_SPEC_D.md` (version D, "A+ with choices"), full version including build stage 2 ("Getting back to things", called Steps back in the spec).
 
 Stack: Vite 7, React 19, TypeScript (strict), Tailwind 3.4, vite-plugin-pwa (generateSW), HashRouter. Node 20 or newer.
 
@@ -62,17 +62,17 @@ Files whose names start with `.` or `_` are easy to miss in a file window: `.env
 
 **A review or test build** with the Inspector: `VITE_INSPECTOR=on npm run build`. A variable set in the terminal wins over `.env`.
 
-## Anonymous step counts (owner decision B, 2026-12-15)
+## Anonymous usage statistics (owner decision B, 2026-12-15; called "step counts" until v4)
 
 An approved exception to RULES_CORE's "no analytics in the app". It answers one question: how far do people get?
 
 - **What is sent:** one word from a fixed list, the first time someone reaches that step: `started`, `firstaid`, `checkin1`, `checkin2`, `followup1`, `followup2`, `closed`, `daily`, `card`, `steps`. The list lives in `worker/words.js`, shared by the app and the server. About lists every word in plain words.
 - **How:** `navigator.sendBeacon('./api/count?e=<word>')`: a POST with no body, no cookie and no ID, to the app's own address.
 - **What the server keeps:** `worker/index.js` stores one empty KV entry `app:<word>:<time>:<4 random characters>`, deleted after 400 days. No IP address and no browser details. Unknown words are refused.
-- **What it cannot tell you:** anything about one person. There is no ID, so it shows totals per step (for example 100 started, 60 finished first aid, 20 did check-in 1), not one person's path.
+- **What it cannot tell you:** anything about one person. There is no ID, so it shows totals per step (for example 100 started, 60 finished the first part, 20 did check-in 1), not one person's path.
 - **When nothing is sent:** counting turned off (first screen "Turn off", or Settings), preview mode, `npm run dev`, and an import or restore that brings in more than one finished part.
 - **The milestones** come from a pure, tested function, `src/engine/counts.ts`, that compares saved data before and after each change.
-- **On by default.** The first screen says "Anonymous step counts: on. Nothing you enter leaves this device. Turn off". "Private: nothing you enter leaves this device" stays true: the words describe steps, not anything the person entered.
+- **On by default.** The first screen says "Anonymous usage statistics: on. Nothing you enter leaves this device. Turn off". "Private: nothing you enter leaves this device" stays true: the words describe steps, not anything the person entered.
 - Build flag `VITE_COUNTS=off` makes a build with no counting at all (no sending, no switch, no word list), for example for a personal copy without a KV list.
 - The KV free plan allows about 1,000 writes a day; each person sends at most 10 words in total.
 
@@ -84,7 +84,7 @@ An approved exception to RULES_CORE's "no analytics in the app". It answers one 
 | `VITE_DISTRIBUTION` | `web` / `play` | `web` | `play` removes "Support this work" |
 | `VITE_SUPPORT_URL` | an `https://` address | empty | The checkout page for "Support this work". While empty, the link is hidden everywhere |
 | `VITE_INSPECTOR` | `on` / `off` | `on` (`.env` ships `off`) | `off` = public release: no `#/inspect` and no preview mode (`?mode=preview` is ignored). The Inspector code and presets are left out of the bundle. Browser checks need `on` |
-| `VITE_COUNTS` | `on` / `off` | `on` | `off` = no anonymous step counts at all |
+| `VITE_COUNTS` | `on` / `off` | `on` | `off` = no anonymous usage statistics at all |
 
 ## How the code is organised
 
@@ -112,10 +112,12 @@ How a sitting works: `buildSteps(ctx, store, answers)` returns the step list for
 ## Checks
 
 - `npm run check`: 120 unit tests, run in two time zones, including a test for every rule R1 to R41 (DST, time-zone change, month and year ends, midnight), copy rules (banned words, no "!", emoji or "%"), backup round-trip and merge, damaged data, all 34 presets, and one regression test per review finding (`tests/fixes.test.ts`, `tests/round3.test.ts`), and the step counts and the worker (`tests/counts.test.ts`).
-- `npm run e2e`: 47 browser checks. The step 06 walk-through (first open, safety screen, a full first aid with ratings, Stop with "I feel unwell" and with "It stirred up too much", backup export and import, theme switch, reload during the pause, offline reload), the P lines of the acceptance checklist, and the review fixes: skip link, rating row from 320 to 720 px, radio groups by keyboard, blocked and full storage, two open copies, Pause then reload during the 20-second pause, a step that needs its words, light at 200% text, and axe (WCAG A and AA) on 36 routes in light and dark. Round 3 (`e2e/round3.spec.ts`): a blank `#/write`, the closed course, R29 by address, 44 px tap areas on links, the plan time hint, TH8 with its question, and unsaved typing when another copy saves. Step counts (`e2e/counts.spec.ts`): what is sent on start, nothing after Turn off or in preview mode, and the About word list.
+- `npm run e2e`: 48 browser checks. The step 06 walk-through (first open, safety screen, a full first aid with ratings, Stop with "I feel unwell" and with "It stirred up too much", backup export and import, theme switch, reload during the pause, offline reload), the P lines of the acceptance checklist, and the review fixes: skip link, rating row from 320 to 720 px, radio groups by keyboard, blocked and full storage, two open copies, Pause then reload during the 20-second pause, a step that needs its words, light at 200% text, and axe (WCAG A and AA) on 36 routes in light and dark. Round 3 (`e2e/round3.spec.ts`): a blank `#/write`, the closed course, R29 by address, 44 px tap areas on links, the plan time hint, TH8 with its question, and unsaved typing when another copy saves. Step counts (`e2e/counts.spec.ts`): what is sent on start, nothing after Turn off or in preview mode, and the About word list.
 - Results line by line: `docs/ACCEPTANCE.md`.
 
 ## Deviations from the spec
+
+Screen texts quoted in this list are the ones from the version where the decision was made. The language review (v5) changed many of them: the current text is always in `src/data/protocol.ts`, and the words to use are in `docs/WORDING.md`.
 
 Owner decisions on 2026-12-14:
 1. **Built without a starter app** (none was available). Engine, storage, Inspector and preview were written new; the Project 0 lessons that touch code are covered by tests instead of inherited.
@@ -171,12 +173,13 @@ Builder choices in v3 (review round 3):
 
 ## Open items (before release, spec §13)
 
+- Language review, part 3 (20 fixes on safety screens and research facts) waits for the psychologist: see `docs/CHANGES_v5.md`.
 - Psychologist review of all content and safety screens, especially TH1 to TH8 (new text), Getting back to things (scope note, examples, helper list, five ticks, compare) and B6.
 - Region-specific help routes on About are generic and `[unverified]`; recheck every emergency and crisis number before each release (checked 2026-12-08 per spec; 116 123 checked on europa.eu 2026-12-15).
 - Paste the KV namespace ID into `wrangler.jsonc` and confirm the name `afterlaugh` before the first deploy.
 - The backup reminder can show on Home while a sitting is left open. R30 says "never during any sitting"; this build reads that as the sitting screens, where it never shows. Hiding it whenever a draft exists could hold it back for weeks.
 - The emergency line follows R36 (owner decision 2026-12-09), not "every screen except practice". The Stop question has none; its "I feel unwell" leads to the settle screen with the numbers.
-- PROTOCOL_SPEC_D.md still describes Slovenia, the one-row rating pad from 360 px and the old crisis lines. The owner decisions are in this README; the spec should be brought in line before the next build.
+- PROTOCOL_SPEC_D.md still has the screen texts from before the language review (v5). Bring it in line with `src/data/protocol.ts` before the next build, or the old words come back. It also still describes Slovenia, the one-row rating pad from 360 px and the old crisis lines. The owner decisions are in this README; the spec should be brought in line before the next build.
 - EU and US lawyer review of the claims; "based on" wording against the final copy.
 - Set `VITE_SUPPORT_URL` when the checkout exists; check Play's rule before a Play build with the link.
 - LANGUAGE_AND_SAFETY §4.5 should be updated to the owner's emergency-line placement (spec conflict 2).

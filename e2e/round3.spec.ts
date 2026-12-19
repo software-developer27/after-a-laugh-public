@@ -20,7 +20,7 @@ test('unknown 11: #/write while daily writing is off opens Course, never a blank
 
 test('unknown 19 (R19): after Close the course, Course does not say daily writing goes on', async ({ page }) => {
   await page.goto(preview('closed-no-followups', '#/course'));
-  await expect(page.getByTestId('course-closed')).toHaveText("You've closed the course for now.");
+  await expect(page.getByTestId('course-closed')).toHaveText("You've ended the course for now.");
   await expect(page.locator('main')).not.toContainText('writing most days');
 });
 
@@ -68,7 +68,7 @@ test('unknown 14 (R28): the TH8 link after "Not for me" on the letter shows the 
     if ((await f.count()) && (await f.isEnabled())) await f.click();
   }
   await page.getByTestId('opt-notForMe').click();
-  await page.getByRole('button', { name: 'Read: When kindness feels hard' }).click();
+  await page.getByRole('button', { name: "Read: When it's hard to be kind to yourself" }).click();
   await expect(page.getByTestId('th8-inline')).toContainText('Does writing kindly to yourself feel odd?');
 });
 

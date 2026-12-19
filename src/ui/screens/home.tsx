@@ -126,11 +126,11 @@ function MainCard({ main, startD1, carry, shorter, stopDaily, dismiss, skipStuck
     }
     case 'carry': return <Btn kind="primary" onClick={() => carry(main.key)} testid="home-primary">{fmt(HOME.carryOn, { name: main.name })}</Btn>;
     case 'gentle': {
-      const action = main.part ? fmt(HOME.gentleStart, { part: PARTS[main.part].lower }) : HOME.gentleStep;
+      const part = main.part ? PARTS[main.part].lower : '';
       return (
         <>
-          <p>{fmt(HOME.gentle, { action })}</p>
-          {main.part ? <Btn kind="primary" to={`/part/${main.part}`} testid="home-primary">{action}</Btn> : <Btn kind="primary" to={`/step/${main.stepN}`}>{SB.c4.how}</Btn>}
+          <p>{main.part ? fmt(HOME.gentle, { part }) : HOME.gentleStep}</p>
+          {main.part ? <Btn kind="primary" to={`/part/${main.part}`} testid="home-primary">{fmt(HOME.gentleStart, { part })}</Btn> : <Btn kind="primary" to={`/step/${main.stepN}`}>{HOME.steps.logNow}</Btn>}
           {main.part ? <Btn kind="quiet" onClick={() => shorter(main.part as PartId)}>{`${HOME.shorter} (about ${PARTS[main.part].shorterMinutes} minutes)`}</Btn> : null}
           <Btn kind="secondary" to="/kit">{HOME.beginKit}</Btn>
           <Btn kind="quiet" onClick={dismiss}>{HOME.notToday}</Btn>

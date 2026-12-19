@@ -64,7 +64,7 @@ export function ctxHeader(c: Ctx): string {
   switch (c.kind) {
     case 'part': return PARTS[c.part].name;
     case 'daily': return 'Daily writing';
-    case 'close': return 'Close the course';
+    case 'close': return 'End the course';
     case 'kit': return 'If it stings again';
     case 'card': return CARDS.find((x) => x.id === c.card)?.title ?? '';
     default: return STEPS_NAME;

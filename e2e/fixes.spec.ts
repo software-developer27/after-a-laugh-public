@@ -1,7 +1,7 @@
 // Browser checks for the step 07 review fixes (2026-12-15). Letters: S Spark, U anonymous, O Opus, N Sonnet.
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { preview, store } from './helpers';
+import { preview, store, walk } from './helpers';
 
 async function consentAndStart(page: Page) {
   await page.goto('./#/entry');
@@ -81,7 +81,7 @@ test('O2: a full storage (save throws) shows the notice with Export a backup', a
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
   await page.getByTestId('rate-5').click();
   await expect(page.getByTestId('save-failed')).toBeVisible({ timeout: 3000 });
-  await expect(page.getByTestId('save-failed').getByRole('button', { name: 'Export a backup' })).toBeVisible();
+  await expect(page.getByTestId('save-failed').getByRole('button', { name: 'Save a backup' })).toBeVisible();
   await ctx.close();
 });
 
@@ -147,7 +147,7 @@ test('S6: a step needs its words; "Skip this step" ends the sitting without a st
   await page.locator('main textarea, main input.field').first().fill('  ');
   await expect(page.getByTestId('forward')).toBeDisabled();
   await page.getByTestId('skip-step').click();
-  await expect(page.getByTestId('done-line')).toHaveText('Skipped. Plan another step, or close this part?');
+  await expect(page.getByTestId('done-line')).toHaveText('Skipped. Plan another step, or finish this part?');
   await expect(page.getByTestId('plan-another')).toBeVisible();
 });
 
@@ -204,4 +204,22 @@ test('O3, N2: a screen that breaks shows a calm page with Home, Export and Reloa
   await page.waitForTimeout(500);
   const h1 = await page.locator('h1').first().textContent();
   expect(h1 && h1.length > 0).toBeTruthy();
+});
+
+test('v5: no expectation written: no "How sure" question, no empty quotes, and no "skipped" in Your log', async ({ page }) => {
+  await page.goto(preview('steps-added', '#/steps'));
+  const texts: string[] = [];
+  const read = async (p: Page) => { texts.push(await p.locator('main').innerText()); };
+  await walk(page, { check: read });
+  await page.evaluate(() => { location.hash = '#/log'; });
+  await expect(page.getByTestId('log-list')).toContainText('Step 1: say one sentence at the meeting');
+  await expect(page.getByTestId('log-list')).not.toContainText('How sure you were');
+  await page.evaluate(() => { location.hash = '#/step/1/check'; });
+  await expect(page.getByTestId('pause')).toBeVisible();
+  await walk(page, { check: read });
+  const all = texts.join('\n');
+  expect(all).toContain('What do you expect to happen?');
+  expect(all).toContain('How did it go, compared with what you expected?');
+  expect(all).not.toContain('How sure are you');
+  expect(all).not.toContain("''");
 });
