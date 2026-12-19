@@ -16,9 +16,9 @@ export const APP = {
 export const PARTS: Record<PartId, { name: string; lower: string; line: string; length: string; minutes: number; shorterMinutes: number }> = {
   d1: { name: 'First part', lower: 'the first part', line: 'A kind letter or a thought check, and something you can say next time.', length: 'About 12 to 15 minutes', minutes: 12, shorterMinutes: 7 },
   d2: { name: 'Check-in 1', lower: 'check-in 1', line: 'Choose one: a letter from someone fair, or three viewpoints.', length: 'About 10 to 13 minutes', minutes: 10, shorterMinutes: 5 },
-  d3: { name: 'Check-in 2', lower: 'check-in 2', line: "Choose one: practise what to say, or what you've been doing since.", length: 'About 12 to 15 minutes', minutes: 12, shorterMinutes: 6 },
+  d3: { name: 'Check-in 2', lower: 'check-in 2', line: "Choose one: practise what to say, or how you've been coping.", length: 'About 12 to 15 minutes', minutes: 12, shorterMinutes: 6 },
   d4: { name: 'Follow-up 1', lower: 'follow-up 1', line: "Choose one: picture it going okay next time, or a letter you won't send.", length: 'About 9 to 12 minutes', minutes: 9, shorterMinutes: 5 },
-  d5: { name: 'Follow-up 2', lower: 'follow-up 2', line: "Choose one: advice from your future self, or what the laugh can't touch.", length: 'About 9 to 12 minutes', minutes: 9, shorterMinutes: 5 },
+  d5: { name: 'Follow-up 2', lower: 'follow-up 2', line: "Choose one: advice from your future self, or what the laugh didn't change.", length: 'About 9 to 12 minutes', minutes: 9, shorterMinutes: 5 },
 };
 
 // Main-exercise choice (CH), §9.11
@@ -27,13 +27,13 @@ export const CHOICES: Record<'d2' | 'd3' | 'd4' | 'd5', [MainExercise, MainExerc
 };
 export const CHOICE_TEXT: Record<MainExercise, { label: string; sub: string; logName: string }> = {
   x13: { label: 'A letter from someone fair', sub: 'Write what a fair person would say to you. About 6 minutes.', logName: 'a letter from someone fair' },
-  x21: { label: 'Three viewpoints', sub: 'The moment as you saw it, as a neutral person might have, and as the person who laughed might have. One line each. About 4 minutes.', logName: 'three viewpoints' },
-  x14: { label: 'Practise what to say', sub: 'Three made-up scenes. Pick what you might say, or not say. About 5 minutes.', logName: 'practise what to say' },
-  b6: { label: "What you've been doing since", sub: "See how you've been coping, and pick one thing to try. About 5 minutes.", logName: "what you've been doing since" },
+  x21: { label: 'Three viewpoints', sub: 'The same moment, seen by you, by a neutral person and by the person who laughed. One line each. About 4 minutes.', logName: 'three viewpoints' },
+  x14: { label: 'Practise what to say', sub: 'Three made-up scenes. Pick what you might say, if anything. About 5 minutes.', logName: 'practise what to say' },
+  b6: { label: "How you've been coping", sub: "See what you've been doing since it happened, and pick one thing to try. About 5 minutes.", logName: "how you've been coping" },
   x16: { label: 'Picture it going okay next time', sub: 'A short scene to read slowly. About 3 minutes.', logName: 'picture it going okay next time' },
   x17: { label: "A letter you won't send", sub: "Write what you'd want them to know. It can't be sent. About 6 minutes.", logName: "a letter you won't send" },
-  x19: { label: 'Advice from your future self', sub: 'Write as yourself a year from now. About 5 minutes.', logName: 'advice from your future self' },
-  x22: { label: "What the laugh can't touch", sub: "Three things the laugh didn't change, and one to do this week. About 3 minutes.", logName: "what the laugh can't touch" },
+  x19: { label: 'Advice from your future self', sub: "Imagine it's a year from now. What would you tell yourself? About 5 minutes.", logName: 'advice from your future self' },
+  x22: { label: "What the laugh didn't change", sub: 'Three things you value or do well, and one to make time for this week. About 3 minutes.', logName: "what the laugh didn't change" },
 };
 
 export const MODES: Record<Mode, { label: string; sub: string; course: string }> = {
@@ -48,7 +48,7 @@ export const MODES: Record<Mode, { label: string; sub: string; course: string }>
     course: 'Check-ins, and writing most days until {date}',
   },
   justThis: {
-    label: 'Just this for now',
+    label: 'Just the first part for now',
     sub: "No dates. You can do check-in 1 whenever you want. The short cards and 'If it stings again' stay on Home.",
     course: 'Just the first part for now',
   },
@@ -62,7 +62,7 @@ export const T = {
   back: 'Back',
   pause: 'Pause',
   stop: 'Stop',
-  stepOf: 'Step {n} of {total}',
+  stepOf: '{n} of {total}',
   goHome: 'Go to Home',
   setRegion: 'Set region',
   quietPlace: "You'll need a few quiet minutes somewhere private.",
@@ -126,8 +126,12 @@ export const T = {
     del: 'Delete it',
     firstNote: 'What you keep stays on this device. Anyone who opens this app here can read it. You can delete it from your log any time.',
     offNote: 'This will be deleted when you go on.',
+    nothing: "You didn't write anything here, and that's fine.",
+    other: 'Here is what you wrote.',
   },
-  softLimit: { part: 'One part a day works well. Start anyway?', partYes: 'Start anyway', daily: 'Once a day works well. Write again anyway?', dailyYes: 'Write again anyway' },
+  softLimit: { part: 'One part a day works well. Start anyway?', partYes: 'Start anyway',
+    close: "You've already done a part today. Do you still want to end the course now?", closeYes: 'End the course',
+    daily: 'Once a day works well. Write again anyway?', dailyYes: 'Write again anyway' },
   earlierOpen: { text: "You haven't finished {earlier} yet. Start this one anyway?", yes: 'Start anyway', go: 'Go to {earlierLower}' },
 };
 
@@ -136,6 +140,7 @@ export const HOME = {
   startPart: 'Start {part} (about {n} minutes)',
   startPartPlain: 'Start {part}',
   carryOn: 'Carry on with {name}',
+  carryOnClose: 'Carry on where you left off',
   write: 'Write for a few minutes',
   focus: "Today's focus: {focus}.",
   stopDaily: 'Stop the daily writing',
@@ -158,6 +163,7 @@ export const HOME = {
   beginKit: "Open 'If it stings again'",
   notToday: 'Not today',
   stuck: 'Pick up where you left off? You started {name} earlier.',
+  stuckClose: 'Pick up where you left off?',
   carry: 'Carry on',
   shorter: 'Shorter version',
   skipOne: 'Skip this one',
@@ -168,7 +174,7 @@ export const HOME = {
   tip: 'To keep this workbook handy, and your notes safer on iPhone: tap Share, then Add to Home Screen.',
   gotIt: 'Got it',
   tools: {
-    kit: 'If it stings again', gathering: 'Before you see people', ways: 'Ways of looking at it', shelf: 'Short cards',
+    kit: 'If it stings again', gathering: 'Before you see people', ways: 'Something to read', shelf: 'Short cards',
     steps: 'Getting back to things', log: 'Your log', course: 'Course', settings: 'Settings', about: 'About',
   },
   steps: {
@@ -202,7 +208,7 @@ export const COURSE = {
   closeLine: 'Stop here, get a summary and, if you like, plan two follow-ups.',
   steps: 'Getting back to things (optional)',
   stepsLine: "For when you've stopped going somewhere or doing something since it happened.",
-  stepsStatus: { notStarted: 'Not started', step: 'Step {n} on {date}', closed: 'Finished {date}', openAgain: 'Open again', declined: 'Not added' },
+  stepsStatus: { notStarted: 'Not started', step: 'Step {n} on {date}', closed: 'Finished {date}', openAgain: 'Finished for now', declined: 'Not added' },
 };
 
 export const INTRO = {
@@ -221,7 +227,7 @@ export const INTRO = {
   optionPicked: 'You picked: {option}.',
   sting: 'How much it stung, 0 to 10. Before: {a}. After: {b}.',
   replay: 'How often it was on your mind, 0 to 10: {n}',
-  keptWriting: 'What you kept',
+  keptWriting: 'Writing you kept',
 };
 
 export const DONE: Record<string, string> = {
@@ -246,6 +252,7 @@ export const DONE: Record<string, string> = {
   stepsNone: "That's all for this part for now. You can plan another step from Course.",
   stepsLast: "That's the last step in this part. What you learned is in your log.",
   stepsClosed: "That's all for this part for now. You can plan another step from Course.",
+  again: "You're done for today. You can close the app now.",
   headingPart: '{part} is done',
   headingFirstAid: "You've finished the first part",
   headingClose: "That's it for now",
@@ -254,7 +261,7 @@ export const DONE: Record<string, string> = {
   headingSteps: 'Getting back to things',
 };
 
-export const SUPPORT_LINE = { before: "If this was useful and you'd like to support the work: ", link: 'Support this work (opens your browser)' };
+export const SUPPORT_LINE = { before: "If this was useful and you'd like to support the work: ", link: 'Support this work (opens in a new tab)' };
 
 // ---------------------------------------------------------------- safety (exact words, §8)
 export const CHECK_FIRST = {
@@ -309,23 +316,23 @@ export const ABOUT = {
   routes: 'If the put-downs keep happening, this workbook cannot change that, but other people can. At work: HR, a trade union, or the labour inspectorate where you live. Online: the platform\'s reporting tools. At home, or whenever you feel unsafe: the police or a local support service.',
   talk: "If you'd like to talk to someone: your doctor can point you to a psychologist or counsellor.",
   evidenceH: 'What the evidence says',
-  evidenceWithSteps: "The writing exercises and the small real-life steps in Getting back to things are based on methods studied in research with adults who felt strong shame or were very nervous around other people. None of those studies was about being laughed at, and this workbook itself has not been tested. The 'Ways of looking at it' pages put ideas from those methods into plain words. Some cards are our own ideas. They are there for you to try, and they are not research findings.",
-  evidenceNoSteps: "The writing exercises are based on methods studied in research with adults who felt strong shame or were very nervous around other people. None of those studies was about being laughed at, and this workbook itself has not been tested. The 'Ways of looking at it' pages put ideas from those methods into plain words. Some cards are our own ideas. They are there for you to try, and they are not research findings.",
+  evidenceWithSteps: "The writing exercises and the small real-life steps in Getting back to things are based on methods studied in research with adults who felt strong shame or were very nervous around other people. None of those studies was about being laughed at, and this workbook itself has not been tested. The 'Something to read' pages put ideas from those methods into plain words. Some cards are our own ideas. They are there for you to try, and they are not research findings.",
+  evidenceNoSteps: "The writing exercises are based on methods studied in research with adults who felt strong shame or were very nervous around other people. None of those studies was about being laughed at, and this workbook itself has not been tested. The 'Something to read' pages put ideas from those methods into plain words. Some cards are our own ideas. They are there for you to try, and they are not research findings.",
   sourcesH: 'Where the ideas come from',
   privacyH: 'Privacy',
   privacyCounts: 'Private: nothing you enter leaves this device. There are no accounts and no cookies. Anonymous usage statistics: the first time you reach a new part of the app, it sends one word from the list below. The server keeps only the word and the time, for 400 days. It does not keep your internet address or anything about your device. You can turn this off on the first screen or in Settings. You can save a backup, restore it, or delete everything in Settings. On a shared device, anyone who opens this app can read what you keep.',
   wordsH: 'Words the app can send',
   words: {
     started: 'You ticked the three boxes and started.',
-    firstaid: 'First part finished.',
-    checkin1: 'Check-in 1 finished.',
-    checkin2: 'Check-in 2 finished.',
-    followup1: 'Follow-up 1 finished.',
-    followup2: 'Follow-up 2 finished.',
+    firstaid: 'You finished the first part.',
+    checkin1: 'You finished check-in 1.',
+    checkin2: 'You finished check-in 2.',
+    followup1: 'You finished follow-up 1.',
+    followup2: 'You finished follow-up 2.',
     closed: 'You ended the course.',
-    daily: 'Your first daily writing finished.',
-    card: 'Your first short card finished.',
-    steps: 'Your first step planned in Getting back to things.',
+    daily: 'You finished your first daily writing.',
+    card: 'You finished your first short card.',
+    steps: 'You planned your first step in Getting back to things.',
   } as Record<string, string>,
   wordsNote: 'Each word is sent once, the first time. Nothing is sent while this is turned off.',
   privacy: 'Private: nothing you enter leaves this device. There is no account, no tracking, no cookies and no analytics. The app only loads its own files. You can save a backup, restore it, or delete everything in Settings. On a shared device, anyone who opens this app can read what you keep.',
@@ -369,7 +376,7 @@ export const X1: ReadStep = {
 export const X2: ReadStep = {
   kind: 'read', id: 'x2', title: 'what keeps it going', heading: 'What keeps it going', marks: 'x2',
   paras: [
-    'After being laughed at, most people do things that make sense in the moment: going over it again and again, hiding (keeping quiet, avoiding eye contact, staying away), blaming themselves, or hitting back.',
+    'After being laughed at, most people do things that make sense in the moment: going over it again and again, hiding (keeping quiet, avoiding eye contact, staying away), blaming themselves, or saying something hurtful back.',
     'Each of these can feel like protection or control. Each can also keep the sting alive for longer.',
     'What you can try instead: write it down, one question at a time, instead of going round in circles. Go back to people or things you enjoy, in small steps. Keep the blame where it belongs, with the people who laughed. If you want to answer, say something calm, or decide to say nothing.',
     'None of this has to happen today.',
@@ -388,8 +395,8 @@ export const X9: ReadStep = {
   kind: 'read', id: 'x9', title: 'notice how it feels', heading: 'Notice how it feels', sub: "Continue when you're ready",
   paras: ["Notice where you feel it in your body, if anywhere. You don't need to change it. Feelings like this usually ease on their own."],
 };
-export const LAPSE_NOTE = 'The sting can come back, after a new put-down or in a place like the one where it happened. That is common, and it does not mean the work was wasted. These steps are for those moments: a few minutes, the same each time. You can open them from Home.';
-export const X11: ReadStep = { kind: 'read', id: 'x11', title: 'if it stings again', heading: 'If it stings again', paras: [LAPSE_NOTE], marks: 'x11' };
+export const LAPSE_NOTE = "The sting can come back, after a new put-down or in a place like the one where it happened. That is common, and it does not mean the work was wasted. 'If it stings again' is for those moments: a few minutes, the same each time. You can open it from Home.";
+export const X11: ReadStep = { kind: 'read', id: 'x11', title: "'If it stings again'", heading: 'If it stings again', paras: [LAPSE_NOTE], marks: 'x11' };
 export const X11_READ_LINE = 'You can open this from Home whenever you need it.';
 export const KIT_WHY = 'What is this for?';
 
@@ -441,8 +448,8 @@ export const FOCUS = [
   'what the laugh says about the people who laughed',
   'any anger you feel about it',
   'what you would tell a friend in your place',
-  'what they laughed at that matters to you',
-  'how you have spoken to yourself about it since',
+  'what they laughed at, and why it matters to you',
+  "what you've been telling yourself about it since",
   "what you'd like to remember the next time you're somewhere like that",
 ];
 export const FOCUS_LINE = "Today's focus: {focus}. Keep it in mind as you write.";
@@ -488,9 +495,9 @@ export const KIT = {
 
 export const GATHERING = {
   heading: 'Before you see people',
-  c1: { title: 'Get ready', pick: 'Pick something to say, or decide to say nothing.', change: 'Change what I say', noLine: "You haven't picked anything yet.", wayOut: 'Plan a way out: how would you leave if you wanted to?', next: 'Next: what you can say' },
-  c2: { title: 'What you can say', nothing: 'You can also say nothing.', yours: 'You picked:', next: 'Next: when you can step out' },
-  c3: { title: 'When you can step out', text: "You can step out for air or take a break. It's fine to leave early." },
+  c1: { title: 'Get ready', pick: 'Pick something to say, or decide to say nothing.', change: 'Change what I say', pickOne: 'Pick something to say', noLine: "You haven't picked anything yet.", wayOut: 'Plan a way out: how would you leave if you wanted to?', next: 'Next: what you can say' },
+  c2: { title: 'What you can say', nothing: 'You can also say nothing.', yours: 'You picked:', next: 'Next: taking a break' },
+  c3: { title: 'Taking a break', text: "You can step out for air or take a break. It's fine to leave early." },
 };
 
 // ---------------------------------------------------------------- myth or fact (§3.4 X7)
@@ -498,9 +505,9 @@ export const MYTH = {
   heading: 'Myth or fact', ask: 'What do you think?', t: 'True', f: 'Not true', ns: 'Not sure', known: 'What is known:',
   sets: [
     [
-      { statement: "If I'd laughed along, it would have stung less.", known: 'No one has studied this. What is known: a put-down felt worse to people when others laughed.' },
+      { statement: "If I'd laughed along, it would have stung less.", known: 'No one has studied this. But a put-down felt worse to people when others laughed.' },
       { statement: 'Support straight away takes the sting out.', known: 'Not quite. In one experiment, support after a put-down eased anger more than the sting. Feeling that someone was on your side still went with a little less sting.' },
-      { statement: 'Most people hit back.', known: 'Not usually. Pulling back, going quiet or staying away is the more typical reaction.' },
+      { statement: 'Most people say something hurtful back.', known: 'Not usually. Pulling back, going quiet or staying away is the more typical reaction.' },
     ],
     [
       { statement: 'It should be gone in a day or two.', known: "Not necessarily. In one writing study, people's gains kept growing over the following five weeks." },
@@ -508,7 +515,7 @@ export const MYTH = {
       { statement: 'If it hurt this much, I must be too sensitive.', known: 'No. In experiments, a laughing audience made a put-down sting more for people in general.' },
     ],
     [
-      { statement: "When you're teased, most people say nothing.", known: 'Not quite. Answering back is the most common reply. Saying nothing is a real choice too.' },
+      { statement: 'Most people say nothing when they are teased.', known: 'Not quite. Answering back is the most common reply. Saying nothing is a real choice too.' },
       { statement: 'You can always tell teasing from a put-down.', known: 'Not always. Tone, smiles and who says it all play a part, and people read the same remark differently.' },
       { statement: 'Telling someone afterwards fixes it.', known: 'Not on its own. In one experiment, support afterwards eased anger more than the sting.' },
     ],
@@ -517,7 +524,7 @@ export const MYTH = {
 
 // ---------------------------------------------------------------- exercises (§3.4)
 export const X13 = {
-  intro: "Imagine a fair person heard about what happened. Not on anyone's side, just fair. Write what they would say to you. Two lines for each is plenty.",
+  intro: "Imagine a fair person heard about what happened. Not on anyone's side, just fair. Write what they would say to you. Two lines per question is plenty.",
   s1: w('x13.s1', 'what was not okay', 'A letter from someone fair', 'What would they say was not okay about it?'),
   s2: w('x13.s2', 'what they want you to know', 'A letter from someone fair', 'What would they want you to know?'),
   s3: w('x13.s3', 'what they noticed', 'A letter from someone fair', 'What did they notice about you that the people who laughed missed?'),
@@ -534,12 +541,12 @@ export const LINE_LAB = {
     { text: 'A family dinner. A relative makes a joke about your job, and the table laughs.',
       calm: 'I like my job, actually. Could you pass the salad?', calmNote: 'You say what you think without starting a fight.',
       nothingNote: "You don't let it take over your evening.",
-      later: "Later, just the two of you: 'The jokes about my job at dinner get to me. Could you leave them out?'", laterNote: 'Talking later lets you choose the time and the place.',
+      later: "Later, just the two of you: 'The jokes about my job at dinner bother me. Could you stop?'", laterNote: 'Talking later lets you choose the time and the place.',
       ownNote: 'Your words, your choice.' },
     { text: 'A work meeting. A colleague repeats your idea in a mocking voice.',
       calm: "That was my idea. I'm happy to say more about it.", calmNote: 'It brings the meeting back to your idea, without an argument.',
       nothingNote: 'Saying nothing now lets you choose a better moment.',
-      later: "After the meeting: 'I didn't like the voice you did earlier. Please don't do that again.'", laterNote: 'In private, nobody else is listening.',
+      later: "After the meeting: 'I didn't like the way you repeated my idea earlier. Please don't do that again.'", laterNote: 'In private, nobody else is listening.',
       ownNote: 'Your words, your choice.' },
     { text: 'A group chat. Someone posts a photo of you, and people reply with laughing emojis.',
       calm: "I'd rather this photo wasn't shared. Could you take it down?", calmNote: "Asking plainly is enough. You don't need to explain.",
@@ -550,7 +557,7 @@ export const LINE_LAB = {
 };
 
 export const X15 = {
-  s1: w('x15.s1', 'the harshest sentence', 'Rewrite a harsh thought', "Write the harshest sentence you've told yourself about it.", [f()], { sub: 'This sentence will be deleted when you go on.' }),
+  s1: w('x15.s1', 'the harshest sentence', 'Rewrite a harsh thought', "Write the harshest thing you've told yourself about it, in one sentence.", [f()], { sub: 'This sentence will be deleted when you go on.' }),
   s2: w('x15.s2', 'a fairer sentence', 'Rewrite a harsh thought', 'Rewrite it the way a fair friend would say it.', [f()], {
     greyed: 'w:x15.s1.a', drop: ['w:x15.s1.a'], inlineKeep: { exerciseId: 'x15', keep: 'Keep it', skip: 'Delete it' },
   }),
@@ -587,7 +594,7 @@ export const X17 = {
 
 export const X18 = {
   heading: 'Then and now', title: 'then and now',
-  cols: { date: 'Date', part: 'Part', sting: 'Sting, before → after', replay: 'How often it was on your mind' },
+  cols: { date: 'Date', part: 'Part', sting: 'How much it stung, before → after', replay: 'How often it was on your mind' },
   skipped: 'skipped', none: 'Nothing here yet.',
   q: 'What helped between then and now, even a little?',
 };
@@ -604,39 +611,39 @@ export const X20_QUESTIONS = [
   'Who laughs with you, not at you?',
   'If a friend told you this happened to them, what would you think of them?',
   'What would you have wanted someone in the room to do?',
-  'How much will this moment matter in a year?',
+  'How much will that moment matter in a year?',
   'What would help you feel a bit steadier tomorrow?',
 ];
 export const x20 = (i: number): WriteStep => w('x20', 'one question', 'One question', X20_QUESTIONS[i % 6], [f()], {
-  inlineKeep: { exerciseId: 'x20', keep: 'Save my answer', skip: 'Just read' }, emptyLabel: 'Just read',
+  inlineKeep: { exerciseId: 'x20', keep: T.keep.keep, skip: T.keep.del },
 });
 
 export const X21 = {
   intro: 'The same moment, seen from three viewpoints. One line from each. Skip any of them.',
   s1: w('x21.s1', 'your view', 'Three viewpoints', 'Your view: what was it like for you?'),
   s2: w('x21.s2', 'a neutral view', 'Three viewpoints', 'A neutral person across the room: what might they have noticed?'),
-  s3: w('x21.s3', 'their view', 'Three viewpoints', 'The person who laughed: what might they have got out of it?'),
+  s3: w('x21.s3', 'their view', 'Three viewpoints', 'The person who laughed: what might they have gained from it?'),
   last: { kind: 'keep', id: 'x21.k', title: 'one more line', heading: 'Three viewpoints', exerciseId: 'x21',
-    lead: "Whatever they got out of it, it still wasn't fair to you.", intro: 'Your three viewpoints:',
+    lead: "Whatever they gained from it, it still wasn't fair to you.", intro: 'Your three viewpoints:',
     show: [{ key: 'w:x21.s1.a' }, { key: 'w:x21.s2.a' }, { key: 'w:x21.s3.a' }] } as KeepStep,
 };
 
 export const X22 = {
-  s1: w('x22.s1', 'three things', "What the laugh can't touch", "Name three things you value or do well that the laugh didn't change.",
+  s1: w('x22.s1', 'three things', "What the laugh didn't change", "Name three things you value or do well that the laugh didn't change.",
     [f('a', { label: 'One', single: true }), f('b', { label: 'Two', single: true }), f('c', { label: 'Three', single: true })]),
-  pick: 'Pick one to do this week.',
-  keep: { kind: 'keep', id: 'x22.k', title: 'read it back', heading: "What the laugh can't touch", exerciseId: 'x22',
+  pick: 'Pick one to make time for this week.',
+  keep: { kind: 'keep', id: 'x22.k', title: 'read it back', heading: "What the laugh didn't change", exerciseId: 'x22',
     intro: 'Your three things.', show: [{ key: 'w:x22.s1.a' }, { key: 'w:x22.s1.b' }, { key: 'w:x22.s1.c' }] } as KeepStep,
-  logAsk: 'Did you do it?', yes: 'Yes', partly: 'Partly', notYet: 'Not yet', skip: 'Skip', logLine: 'One thing to do this week, planned for {date}.',
+  logAsk: 'Did you do it?', yes: 'Yes', partly: 'Partly', notYet: 'Not yet', skip: 'Skip', logLine: 'What you picked to make time for, planned for {date}.',
 };
 
 export const B6 = {
-  a: { kind: 'choose', id: 'b6a', title: "what you've been doing since", heading: 'Since it happened, have you done any of these?', sub: 'Tick any that fit. Nothing is scored.',
+  a: { kind: 'choose', id: 'b6a', title: "how you've been coping", heading: 'Since it happened, have you done any of these?', sub: 'Tick any that fit. Nothing is scored.',
     multi: true, exclusive: 'none', optional: true, commit: 'helpers',
     options: [
       { id: 'goingOver', label: 'Going over it again and again' }, { id: 'quiet', label: 'Keeping quiet or avoiding eye contact' },
       { id: 'stayingAway', label: 'Staying away from people or places' }, { id: 'blaming', label: 'Blaming myself' },
-      { id: 'hitBack', label: 'Wanting to hit back' }, { id: 'preparing', label: 'Preparing a lot before seeing people' },
+      { id: 'hitBack', label: 'Wanting to say something hurtful back' }, { id: 'preparing', label: 'Preparing a lot before seeing people' },
       { id: 'none', label: 'None of these' },
     ] } as ChooseStep,
   b: {
@@ -644,9 +651,9 @@ export const B6 = {
     prompt: 'Pick one of these. What could you try instead, just once, this week?',
     none: 'What would help you feel a bit steadier tomorrow?',
     examples: {
-      goingOver: 'Write it down once, then close the page.', quiet: 'Say one sentence in a group where you have gone quiet.',
+      goingOver: 'Write it down once, then put it away.', quiet: 'Say one sentence in a group where you have gone quiet.',
       stayingAway: 'Go back to one place you enjoy.', blaming: 'Write one line that keeps the blame with the people who laughed.',
-      hitBack: 'Say something calm, or decide to say nothing.', preparing: 'Go once with a little less preparation.',
+      hitBack: 'Say something calm, or decide to say nothing.', preparing: 'Prepare a little less, just once.',
     } as Record<string, string>,
     example: 'For example: {text}',
   },
@@ -667,12 +674,12 @@ export const TH: ThPage[] = [
     "This does not mean pretending it was fine. It means not letting the harshest guess have the last word.",
   ] },
   { id: 'th3', title: 'It was done to you', question: 'If you see it as something done to you, what changes?', paras: [
-    'Being laughed at happens between people. Someone said or did something, others laughed, and you were on the receiving end.',
+    'Being laughed at happens between people. Someone said or did something, others laughed, and it was aimed at you.',
     'People who study being put down describe it as something done to a person by others, often something that takes away a little of their standing in a group. Seen like this, the sting is a response to what happened, not proof that something is wrong with you.',
     "Instead of asking 'What is wrong with me?', you can ask 'What happened, and what do I want to do now?' The second question is easier to work with, and it keeps the blame where it belongs.",
   ] },
   { id: 'th4', title: 'Anger that builds', question: 'If you feel angry, what do you need?', paras: [
-    'Being laughed at can leave anger behind, sometimes at once, sometimes days later. It can grow each time you go over it, and it can turn into a wish to get even.',
+    'Being laughed at can leave anger behind, sometimes at once, sometimes days later. It can grow each time you go over it, and it can turn into a wish for revenge.',
     'Anger often tells you about something you need: respect, fairness, a place in the group that feels secure. The anger is a signal. Acting on it is a separate step, and one you can choose not to take.',
     'Asking yourself what you need can turn that feeling into something useful: a calm reply, a boundary, or a choice about who you spend time with.',
   ] },
@@ -697,14 +704,14 @@ export const TH: ThPage[] = [
     'Or take the thought check instead. Either way is a good one.',
   ] },
 ];
-export const WAYS = { heading: 'Ways of looking at it', sub: 'About a minute each' };
+export const WAYS = { heading: 'Something to read', sub: 'About a minute each' };
 export const TH_SLOT = {
   heading: 'One more page, if you like', title: 'one more page',
   offer: '{title} (about a minute)', read: 'Read it', skip: 'Skip',
   pick: 'Which page, if any?', th8Link: "Read: When it's hard to be kind to yourself",
 };
 export const thQuestion = (p: ThPage): WriteStep => w(`${p.id}.q`, 'a question', p.title, p.question, [f()], {
-  inlineKeep: { exerciseId: p.id, keep: 'Save my answer', skip: 'Just read' }, emptyLabel: 'Just read',
+  inlineKeep: { exerciseId: p.id, keep: T.keep.keep, skip: T.keep.del },
 });
 export const thRead = (p: ThPage): ReadStep => ({ kind: 'read', id: `${p.id}.r`, title: p.title.toLowerCase(), heading: p.title, lead: TH_LEAD, paras: p.paras, tail: TH_TAIL, thId: p.id });
 
@@ -712,7 +719,7 @@ export const thRead = (p: ThPage): ReadStep => ({ kind: 'read', id: `${p.id}.r`,
 export const GO = { heading: 'How would you like to continue?', title: 'how to continue', line: 'You can change this later in Course.', skip: 'Skip', yourChoice: 'Your current choice' };
 export const CH = { heading: 'Which would you like today?', title: 'choose one for today' };
 export const SBO = {
-  heading: 'One more thing, if it fits', title: 'one more thing',
+  heading: 'One more thing, if you like', title: 'one more thing',
   body: "Since it happened, have you stopped going somewhere or doing something you used to enjoy? If so, there's an optional part called Getting back to things: one small step at a time, chosen by you, at your own pace.",
   add: 'Yes, add it', no: 'No, thanks', either: 'Either way, you can find it in Course.',
   added: 'Getting back to things is on Home now. Start it today or another day.',
@@ -739,9 +746,9 @@ export const PLAN = {
   date: 'Date', time: 'Time', where: 'Where will you be? (optional)', alert: 'Add an alert at the start time',
   add: 'Add to my calendar', save: 'Save without calendar', skip: 'Skip',
   note: "The calendar entries are called 'Quiet writing time', so they don't say what they're about.",
-  daily: { heading: 'Your check-in and your writing time', title: 'your writing time', checkin: 'Check-in 1', checkinNext: '{part}', writing: 'Writing time',
-    l1: 'On check-in days, the check-in is your writing for the day.', l2: "If you move a check-in later, your calendar won't change by itself." },
-  follow: { heading: 'Two short follow-ups', title: 'two short follow-ups', body: 'About 10 minutes each, 2 and 5 weeks from now.', f1: 'Follow-up 1', f2: 'Follow-up 2', keep: 'Keep these dates', change: 'Change' },
+  daily: { heading: 'When will you write?', title: 'your writing time', checkin: 'Check-in 1', checkinNext: '{part}', writing: 'Writing time',
+    l1: 'On check-in days, the check-in is your writing for the day.', l2: "If you change the date of a check-in, your calendar won't change by itself." },
+  follow: { heading: 'Two short follow-ups', title: 'two short follow-ups', body: 'About 10 minutes each, 2 and 5 weeks from now.', bodyDated: 'About 10 minutes each.', f1: 'Follow-up 1', f2: 'Follow-up 2', keep: 'Keep these dates', change: 'Change' },
   step: { heading: 'When and where', title: 'when and where', where: 'Where? (optional)', note: "The calendar entry is called 'Small step', so it doesn't say what it's about." },
   x22: { heading: 'When will you do it?', title: 'when you will do it' },
   pickerRange: 'Pick a date between {from} and {to}.',
@@ -754,6 +761,7 @@ export const ICS = {
   dailySummary: 'Quiet writing time (about 5 minutes)',
   stepSummary: 'Small step',
   description: 'Open the workbook when it suits you.',
+  stepDescription: 'Afterwards, open the workbook and say how it went.',
 };
 
 // ---------------------------------------------------------------- Steps back (§3.6)
@@ -777,13 +785,13 @@ export const SB = {
   c3: {
     heading: 'Plan a step',
     what: "What's one small thing you could do?", whatField: 'I could ...',
-    examples: ['go back to the class or club once', 'say one sentence in a group at work or at a class', 'wear the thing I stopped wearing, for one evening', "message a friend I've been avoiding", 'post one photo or reply in a group where I feel safe'],
+    examples: ['go back to the class or club once', 'say one sentence in a group at work or in a class', 'wear the thing I stopped wearing, for one evening', "message a friend I've been avoiding", 'post one photo or reply in a group where I feel safe'],
     examplesNote: 'Small is good. You can always make it bigger later.',
-    expect: 'What do you expect to happen?', expectField: 'I expect ...', expectPlaceholder: "For example: people will look at me and think I'm odd.",
+    expect: 'What do you expect to happen?', expectField: 'I expect ...', expectLead: "You expect: '{expectation}'", expectPlaceholder: "For example: people will look at me and think I'm odd.",
     helper: { kind: 'choose', id: 'c3.helper', title: 'one thing to do less', heading: 'Is there something you do to feel safer that you could do less this time?',
       sub: 'These things can make it feel safer. Pick one to do a little less, just this once. You can still leave early if you need to.',
       options: [
-        { id: 'preparing', label: 'Preparing what to say in detail' }, { id: 'rehearsing', label: 'Rehearsing it again and again beforehand' },
+        { id: 'preparing', label: 'Planning exactly what to say' }, { id: 'rehearsing', label: 'Rehearsing it again and again beforehand' },
         { id: 'avoidingEyes', label: 'Avoiding eye contact' }, { id: 'keepingQuiet', label: 'Keeping quiet the whole time' },
         { id: 'leavingEarly', label: 'Leaving at the first awkward moment' }, { id: 'other', label: 'Something else', field: 'What else' },
         { id: 'none', label: 'None for now' },
@@ -797,9 +805,9 @@ export const SB = {
     planned: 'Planned for {date}.',
     saved: 'Saved. Look back at it now? About 5 minutes.', compareNow: 'Look back now', later: 'Later',
     notYetQ: "That's fine. Keep it, change it, or skip it?", keepNewDate: 'Keep it, change the date', change: 'Change the step',
-    stuck: "You haven't done this step yet, and that's okay. Do you want to make it smaller, write about it instead, or skip it?",
+    stuck: "You haven't done your step yet, and that's okay. Do you want to make it smaller, write about it instead, or skip it?",
     smaller: 'Make it smaller', writeInstead: 'Write about it instead',
-    skipped: 'Skipped. Plan another step, or finish this part?', another: 'Plan another step', close: 'Finish this part',
+    skipped: 'Skipped. Plan another step, or finish this part?', skippedLast: 'Skipped. That was the last step in this part.', another: 'Plan another step', close: 'Finish this part',
     save: 'Save the step',
   },
   c5: {
@@ -826,14 +834,14 @@ export const CARDS: CardDef[] = [
   { id: 'x7-1', title: 'Myth or fact', line: 'Three quick statements about being laughed at.', minutes: 2, type: 'mythFact' },
   { id: 'x12', title: 'Where you feel it', line: 'Find where you feel the sting in your body, and notice it.', minutes: 1, type: 'bodyNoticing' },
   { id: 'x15', title: 'Rewrite a harsh thought', line: "Take the harshest thing you've told yourself, and write it the way a fair friend would.", minutes: 2, type: 'skillDrill' },
-  { id: 'x20', title: 'One question', line: 'One question to answer, skip or just read.', minutes: 2, type: 'oneQuestion' },
-  { id: 'x21', title: 'Three viewpoints', line: 'The moment as you saw it, as a neutral person might have, and as the person who laughed might have.', minutes: 4, type: 'perspective', exercise: 'x21' },
+  { id: 'x20', title: 'One question', line: 'One question to answer or skip.', minutes: 2, type: 'oneQuestion' },
+  { id: 'x21', title: 'Three viewpoints', line: 'The same moment, seen by you, by a neutral person and by the person who laughed.', minutes: 4, type: 'perspective', exercise: 'x21' },
   { id: 'x13', title: 'A letter from someone fair', line: 'Write what a fair person would say to you.', minutes: 6, type: 'letter', exercise: 'x13' },
-  { id: 'x14', title: 'Practise what to say', line: 'Three made-up scenes. Pick what you might say, or not say.', minutes: 5, type: 'rehearsal', exercise: 'x14' },
-  { id: 'b6', title: "What you've been doing since", line: "See how you've been coping, and pick one thing to try.", minutes: 5, type: 'skillDrill', exercise: 'b6' },
-  { id: 'x22', title: "What the laugh can't touch", line: "Three things the laugh didn't change, and one to do.", minutes: 3, type: 'values', exercise: 'x22' },
+  { id: 'x14', title: 'Practise what to say', line: 'Three made-up scenes. Pick what you might say, if anything.', minutes: 5, type: 'rehearsal', exercise: 'x14' },
+  { id: 'b6', title: "How you've been coping", line: "See what you've been doing since it happened, and pick one thing to try.", minutes: 5, type: 'skillDrill', exercise: 'b6' },
+  { id: 'x22', title: "What the laugh didn't change", line: 'Three things you value or do well, and one to make time for.', minutes: 3, type: 'values', exercise: 'x22' },
   { id: 'x24', title: 'Write again', line: 'Your letter or thought check, with a new focus.', minutes: 6, type: 'route' },
-  { id: 'x19', title: 'Advice from your future self', line: 'Write as yourself a year from now.', minutes: 5, type: 'letter', exercise: 'x19' },
+  { id: 'x19', title: 'Advice from your future self', line: "Imagine it's a year from now. What would you tell yourself?", minutes: 5, type: 'letter', exercise: 'x19' },
   { id: 'x16', title: 'Picture it going okay next time', line: 'A short scene to read slowly.', minutes: 3, type: 'imagery', exercise: 'x16' },
   { id: 'x17', title: "A letter you won't send", line: "Write what you'd want them to know. Best after check-in 1.", minutes: 6, type: 'letter', exercise: 'x17' },
   { id: 'x7-2', title: 'Myth or fact: more', line: 'Three more statements.', minutes: 2, type: 'mythFact' },
@@ -846,20 +854,20 @@ export const LOG = {
   heading: 'Your log', print: 'Print a summary', empty: 'Nothing here yet.',
   sting: 'How much it stung, 0 to 10. Before: {a}. After: {b}.', stingSkipped: 'How much it stung: skipped', stingOnce: 'How much it stung, 0 to 10: {a}', replay: 'How often it was on your mind, 0 to 10: {n}', worth: 'Worth your time: {v}',
   worthV: { yes: 'yes', notSure: 'not sure', notForMe: 'not for me', skip: 'skipped' } as Record<string, string>,
-  writing: 'Writing', kit: 'If it stings again', card: '{title}', del: 'Delete', show: 'Show', hide: 'Hide',
+  writing: 'Daily writing', kit: 'If it stings again', card: '{title}', del: 'Delete', show: 'Show', hide: 'Hide',
   step: 'Step {n}: {what}', planned: 'Planned for {date}', outcome: 'How it went: {v}', expected: 'Expected: {v}', compared: 'How it compared: {v}',
-  sure: 'How sure you were that it would happen, 0 to 10. Before: {a}. After: {b}.', learned: 'What you learned: {v}', notLogged: 'Not logged yet', skippedPart: 'skipped', leftOpen: 'not finished',
+  sure: 'How sure you were that it would happen, 0 to 10. Before: {a}. After: {b}.', learned: 'What you learned: {v}', notLogged: 'No answer yet', noAnswerYet: 'no answer yet', skippedPart: 'skipped', leftOpen: 'not finished',
   close: 'Ended the course for now', deleteConfirm: 'Delete this writing?', yesDelete: 'Delete it', cancel: 'Cancel',
   x22: "One thing to do: {date}", keptWriting: 'Writing you kept',
 };
 export const SUMMARY = {
-  heading: 'After the Laugh: my summary', range: '{from} to {to}', print: 'Print', include: 'Include what I kept',
-  numbers: 'Your ratings', date: 'Date', part: 'Part', start: 'Sting at the start', end: 'Sting at the end', replay: 'How often it was on your mind',
-  steps: 'Your steps', line: 'What you can say', noLine: 'Nothing picked yet.', kept: 'What you kept', back: 'Back to your log',
+  heading: 'After the Laugh: my summary', range: '{from} to {to}', print: 'Print', include: 'Include writing I kept',
+  numbers: 'Your ratings, 0 to 10', date: 'Date', part: 'Part', start: 'How much it stung before', end: 'How much it stung after', replay: 'How often it was on your mind',
+  steps: 'Your steps', line: 'What you can say', noLine: 'Nothing picked yet.', kept: 'Writing you kept', back: 'Back to your log',
 };
 export const SETTINGS = {
   heading: 'Settings',
-  colours: 'Colours', system: 'System', light: 'Light', dark: 'Dark',
+  colours: 'Appearance', system: 'System', light: 'Light', dark: 'Dark',
   region: 'Region', regionNote: 'Used only to show the right emergency and support numbers. Nothing is sent.',
   regions: { unset: 'Not set', eu: 'Europe', us: 'US' } as Record<Region, string>,
   keep: 'Keep what I write', keepNote: 'If this is off, what you write stays on screen while you work and is then deleted. Your ratings and dates stay. On a shared device, anyone who opens this app can read what you keep.',

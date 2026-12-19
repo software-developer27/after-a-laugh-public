@@ -7,7 +7,7 @@ import { parseCtx, type Ctx } from '../../engine/context';
 import { discardDraft, logStep, markStepStuck, patchReminders, restoreFrom, skipPart, stampExport, startSitting, switchMode } from '../../engine/actions';
 import { exportBackup, backupFileName } from '../../engine/backup';
 import { fmtLong, isoLocal, localDate } from '../../engine/dates';
-import { fmt, cap } from '../../engine/text';
+import { fmt, cap, inline } from '../../engine/text';
 import type { PartId, Store } from '../../storage/schema';
 import { download, useApp } from '../../state/app';
 import { Btn, Screen, UndoBar } from '../kit';
@@ -124,7 +124,7 @@ function MainCard({ main, startD1, carry, shorter, stopDaily, dismiss, skipStuck
       if (main.part === 'd1') return <Btn kind="primary" onClick={startD1} testid="home-primary">{fmt(HOME.startPart, { part: p.lower, n: p.minutes })}</Btn>;
       return <Btn kind="primary" to={`/part/${main.part}`} testid="home-primary">{fmt(HOME.startPart, { part: p.lower, n: p.minutes })}</Btn>;
     }
-    case 'carry': return <Btn kind="primary" onClick={() => carry(main.key)} testid="home-primary">{fmt(HOME.carryOn, { name: main.name })}</Btn>;
+    case 'carry': return <Btn kind="primary" onClick={() => carry(main.key)} testid="home-primary">{main.key === 'close' ? HOME.carryOnClose : fmt(HOME.carryOn, { name: main.name })}</Btn>;
     case 'gentle': {
       const part = main.part ? PARTS[main.part].lower : '';
       return (
@@ -139,7 +139,7 @@ function MainCard({ main, startD1, carry, shorter, stopDaily, dismiss, skipStuck
     }
     case 'stuck': return (
       <>
-        <p>{fmt(HOME.stuck, { name: main.name })}</p>
+        <p>{main.key === 'close' ? HOME.stuckClose : fmt(HOME.stuck, { name: main.name })}</p>
         <Btn kind="primary" onClick={() => carry(main.key)} testid="home-primary">{HOME.carry}</Btn>
         {main.part ? <Btn kind="secondary" onClick={() => shorter(main.part as PartId)}>{HOME.shorter}</Btn> : null}
         <Btn kind="quiet" onClick={() => skipStuck(main.key, main.part)}>{HOME.skipOne}</Btn>
@@ -199,12 +199,12 @@ function StepsCard() {
     <section className="card" data-testid="steps-card" data-kind={c.kind}>
       {c.kind === 'first' ? (<><p className="font-semibold">{HOME.steps.first}</p><Btn kind="secondary" to="/steps">{HOME.steps.start}</Btn></>) : null}
       {c.kind === 'planned' ? (<>
-        <p>{fmt(HOME.steps.planned, { what: c.step.what, date: fmtLong(c.step.plannedFor) })}</p>
+        <p>{fmt(HOME.steps.planned, { what: inline(c.step.what), date: fmtLong(c.step.plannedFor) })}</p>
         <Btn kind="quiet" to={`/step/${c.n}`}>{HOME.steps.logNow}</Btn>
         <Btn kind="quiet" to={`/step/${c.n}/edit`}>{HOME.steps.change}</Btn>
       </>) : null}
       {c.kind === 'due' ? (<>
-        <p>{fmt(HOME.steps.due, { what: c.step.what })}</p>
+        <p>{fmt(HOME.steps.due, { what: inline(c.step.what) })}</p>
         <div className="grid grid-cols-2 gap-2">
           <Btn kind="secondary" onClick={() => log(c.n, 'did')}>{SB.c4.did}</Btn>
           <Btn kind="secondary" onClick={() => log(c.n, 'part')}>{SB.c4.part}</Btn>

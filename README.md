@@ -1,4 +1,4 @@
-Project: after-the-laugh | Step: language review applied (v5) | Date: 2026-12-19 | Model: Opus 5.5
+Project: after-the-laugh | Step: language review applied (v6) | Date: 2026-12-19 | Model: Opus 5.5
 
 # After the Laugh (app), version D
 
@@ -111,13 +111,13 @@ How a sitting works: `buildSteps(ctx, store, answers)` returns the step list for
 
 ## Checks
 
-- `npm run check`: 120 unit tests, run in two time zones, including a test for every rule R1 to R41 (DST, time-zone change, month and year ends, midnight), copy rules (banned words, no "!", emoji or "%"), backup round-trip and merge, damaged data, all 34 presets, and one regression test per review finding (`tests/fixes.test.ts`, `tests/round3.test.ts`), and the step counts and the worker (`tests/counts.test.ts`).
-- `npm run e2e`: 48 browser checks. The step 06 walk-through (first open, safety screen, a full first aid with ratings, Stop with "I feel unwell" and with "It stirred up too much", backup export and import, theme switch, reload during the pause, offline reload), the P lines of the acceptance checklist, and the review fixes: skip link, rating row from 320 to 720 px, radio groups by keyboard, blocked and full storage, two open copies, Pause then reload during the 20-second pause, a step that needs its words, light at 200% text, and axe (WCAG A and AA) on 36 routes in light and dark. Round 3 (`e2e/round3.spec.ts`): a blank `#/write`, the closed course, R29 by address, 44 px tap areas on links, the plan time hint, TH8 with its question, and unsaved typing when another copy saves. Step counts (`e2e/counts.spec.ts`): what is sent on start, nothing after Turn off or in preview mode, and the About word list.
+- `npm run check`: 122 unit tests, run in two time zones, including a test for every rule R1 to R41 (DST, time-zone change, month and year ends, midnight), copy rules (banned words, no "!", emoji or "%"), backup round-trip and merge, damaged data, all 34 presets, and one regression test per review finding (`tests/fixes.test.ts`, `tests/round3.test.ts`), and the step counts and the worker (`tests/counts.test.ts`), and the person's words inside sentences (`tests/language.test.ts`).
+- `npm run e2e`: 58 browser checks. The step 06 walk-through (first open, safety screen, a full first aid with ratings, Stop with "I feel unwell" and with "It stirred up too much", backup export and import, theme switch, reload during the pause, offline reload), the P lines of the acceptance checklist, and the review fixes: skip link, rating row from 320 to 720 px, radio groups by keyboard, blocked and full storage, two open copies, Pause then reload during the 20-second pause, a step that needs its words, light at 200% text, and axe (WCAG A and AA) on 36 routes in light and dark. Round 3 (`e2e/round3.spec.ts`): a blank `#/write`, the closed course, R29 by address, 44 px tap areas on links, the plan time hint, TH8 with its question, and unsaved typing when another copy saves. Step counts (`e2e/counts.spec.ts`): what is sent on start, nothing after Turn off or in preview mode, and the About word list. Language (`e2e/language.spec.ts`): sentences with real answers, with nothing written, and after a part is done again.
 - Results line by line: `docs/ACCEPTANCE.md`.
 
 ## Deviations from the spec
 
-Screen texts quoted in this list are the ones from the version where the decision was made. The language review (v5) changed many of them: the current text is always in `src/data/protocol.ts`, and the words to use are in `docs/WORDING.md`.
+Screen texts quoted in this list are the ones from the version where the decision was made. The language reviews (v5 and v6) changed many of them: the current text is always in `src/data/protocol.ts`, and the words to use are in `docs/WORDING.md`.
 
 Owner decisions on 2026-12-14:
 1. **Built without a starter app** (none was available). Engine, storage, Inspector and preview were written new; the Project 0 lessons that touch code are covered by tests instead of inherited.
@@ -179,7 +179,7 @@ Builder choices in v3 (review round 3):
 - Paste the KV namespace ID into `wrangler.jsonc` and confirm the name `afterlaugh` before the first deploy.
 - The backup reminder can show on Home while a sitting is left open. R30 says "never during any sitting"; this build reads that as the sitting screens, where it never shows. Hiding it whenever a draft exists could hold it back for weeks.
 - The emergency line follows R36 (owner decision 2026-12-09), not "every screen except practice". The Stop question has none; its "I feel unwell" leads to the settle screen with the numbers.
-- PROTOCOL_SPEC_D.md still has the screen texts from before the language review (v5). Bring it in line with `src/data/protocol.ts` before the next build, or the old words come back. It also still describes Slovenia, the one-row rating pad from 360 px and the old crisis lines. The owner decisions are in this README; the spec should be brought in line before the next build.
+- PROTOCOL_SPEC_D.md still has the screen texts from before the language reviews (v5 and v6). Bring it in line with `src/data/protocol.ts` before the next build, or the old words come back. It also still describes Slovenia, the one-row rating pad from 360 px and the old crisis lines. The owner decisions are in this README; the spec should be brought in line before the next build.
 - EU and US lawyer review of the claims; "based on" wording against the final copy.
 - Set `VITE_SUPPORT_URL` when the checkout exists; check Play's rule before a Play build with the link.
 - LANGUAGE_AND_SAFETY §4.5 should be updated to the owner's emergency-line placement (spec conflict 2).

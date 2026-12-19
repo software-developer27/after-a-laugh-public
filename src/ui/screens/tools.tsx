@@ -64,7 +64,7 @@ export function Gathering() {
         <>
           <p>{GATHERING.c1.pick}</p>
           <p className="card-soft">{line ? line.text : GATHERING.c1.noLine}</p>
-          <Btn kind="quiet" to="/kit/line?return=gathering">{GATHERING.c1.change}</Btn>
+          <Btn kind="quiet" to="/kit/line?return=gathering">{line ? GATHERING.c1.change : GATHERING.c1.pickOne}</Btn>
           <TextField label={GATHERING.c1.wayOut} value={way} onChange={typeWay} />
           <Btn kind="primary" onClick={() => { saveWay(); setC(2); }}>{GATHERING.c1.next}</Btn>
         </>
@@ -135,8 +135,8 @@ export function AutoSitting({ ctxKey, limit }: { ctxKey: string; limit?: 'daily'
   const msg = limit && !store.drafts[ctxKey] ? softLimit(store, limit === 'daily' ? 'daily' : 'close', t) : null;
   if (msg && !ok) {
     return (
-      <Screen title={msg === 'daily' ? T.softLimit.daily : T.softLimit.part} kind="practice">
-        <Btn kind="primary" onClick={() => setOk(true)} testid="start-anyway">{msg === 'daily' ? T.softLimit.dailyYes : T.softLimit.partYes}</Btn>
+      <Screen title={msg === 'daily' ? T.softLimit.daily : limit === 'close' ? T.softLimit.close : T.softLimit.part} kind="practice">
+        <Btn kind="primary" onClick={() => setOk(true)} testid="start-anyway">{msg === 'daily' ? T.softLimit.dailyYes : limit === 'close' ? T.softLimit.closeYes : T.softLimit.partYes}</Btn>
         <Btn kind="secondary" onClick={() => nav('/')}>{T.goHome}</Btn>
       </Screen>
     );
@@ -198,7 +198,7 @@ export function StepLog() {
         </>
       ) : (
         <>
-          <p>{SB.c4.skipped}</p>
+          <p>{planned < 3 ? SB.c4.skipped : SB.c4.skippedLast}</p>
           {planned < 3 ? <Btn kind="secondary" to={`/step/${k}/next`}>{SB.c4.another}</Btn> : null}
           <Btn kind="secondary" onClick={() => { update((s, e) => closeStepsBack(s, e)); nav('/steps/done?line=closed'); }}>{SB.c4.close}</Btn>
         </>

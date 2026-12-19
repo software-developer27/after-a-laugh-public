@@ -19,7 +19,7 @@ async function consentAndStart(page: import('@playwright/test').Page) {
 
 test('first open, safety screen, first aid with ratings to the Done screen', async ({ page }) => {
   await consentAndStart(page);
-  await expect(page.getByTestId('step-count')).toHaveText(/^Step 1 of/);
+  await expect(page.getByTestId('step-count')).toHaveText(/^1 of/);
   await expect(page.locator('h1')).toHaveText('How strong is the sting right now?');
   const seen = await walk(page);
   expect(seen).toContain('Take a moment.');

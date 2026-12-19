@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { CARDS, LOG, PARTS, SB, SUMMARY, X22, CHOICE_TEXT, ROUTE } from '../../data/protocol';
 import type { PartId, Rating, Store } from '../../storage/schema';
 import { dateOf, fmtDay, fmtLong, localDate, ms } from '../../engine/dates';
-import { fmt } from '../../engine/text';
+import { fmt, inline } from '../../engine/text';
 import { deleteWriting, setX22Outcome } from '../../engine/actions';
 import { useApp } from '../../state/app';
 import { Btn, Screen, Tick, radio, radioKeys } from '../kit';
@@ -50,7 +50,7 @@ function rows(s: Store): Row[] {
       st.expectation ? fmt(LOG.expected, { v: st.expectation }) : '',
       st.compare?.comparedWith ? fmt(LOG.compared, { v: SB.compared[st.compare.comparedWith] }) : '',
       // No expectation written: the question was never asked, so it is not shown as skipped.
-      !st.expectation ? '' : fmt(LOG.sure, { a: String(st.sureBefore === 'skip' ? 'skipped' : st.sureBefore), b: st.compare?.sureAfter === undefined || st.compare?.sureAfter === null ? 'not yet' : String(st.compare.sureAfter === 'skip' ? 'skipped' : st.compare.sureAfter) }),
+      !st.expectation ? '' : fmt(LOG.sure, { a: String(st.sureBefore === 'skip' ? 'skipped' : st.sureBefore), b: st.compare?.sureAfter === undefined || st.compare?.sureAfter === null ? LOG.noAnswerYet : String(st.compare.sureAfter === 'skip' ? 'skipped' : st.compare.sureAfter) }),
       st.compare?.learned ? fmt(LOG.learned, { v: st.compare.learned }) : '',
     ].filter(Boolean) });
   }
@@ -150,7 +150,7 @@ export function Summary() {
           <h2>{SUMMARY.steps}</h2>
           {store.stepsBack.steps.map((st) => {
             const last = st.log[st.log.length - 1];
-            return <p key={st.n}>{fmt(LOG.step, { n: st.n, what: st.what })}. {last ? fmt(LOG.outcome, { v: SB.outcomes[last.outcome] }) : LOG.notLogged}.{st.compare?.comparedWith ? ` ${fmt(LOG.compared, { v: SB.compared[st.compare.comparedWith] })}.` : ''}</p>;
+            return <p key={st.n}>{fmt(LOG.step, { n: st.n, what: inline(st.what) })}. {last ? fmt(LOG.outcome, { v: SB.outcomes[last.outcome] }) : LOG.notLogged}.{st.compare?.comparedWith ? ` ${fmt(LOG.compared, { v: SB.compared[st.compare.comparedWith] })}.` : ''}</p>;
           })}
         </section>
       ) : null}

@@ -3,9 +3,9 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { DONE, PARTS, SB, T } from '../../data/protocol';
 import { closeStepsBack } from '../../engine/actions';
 import { PART_IDS, type PartId } from '../../storage/schema';
-import { fmtLong } from '../../engine/dates';
+import { fmtLong, localDate } from '../../engine/dates';
 import { fmt } from '../../engine/text';
-import { mode as modeOf } from '../../engine/schedule';
+import { isDone, mode as modeOf } from '../../engine/schedule';
 import { showSupport } from '../../config';
 import { useApp } from '../../state/app';
 import { Btn, Screen } from '../kit';
@@ -17,11 +17,14 @@ export function PartDone() {
   const p = id as PartId;
   if (!PART_IDS.includes(p)) return <Navigate to="/" replace />;
   const d = (q: PartId) => store.parts[q].plannedFor;
+  const t = localDate(new Date());
+  // After "Do it again" the next part may be done already, or its date may be past: never announce it (language review v5, no. 3).
+  const old = (q: PartId) => isDone(store, q) || (d(q) ?? t) < t;
   let line = '';
-  if (p === 'd1') line = fmt(DONE[`d1_${modeOf(store)}`], { date: d('d2') ? fmtLong(d('d2') as string) : '' });
-  if (p === 'd2') line = d('d3') ? fmt(DONE.d2, { date: fmtLong(d('d3') as string) }) : DONE.d2_undated;
-  if (p === 'd3') line = d('d4') && d('d5') ? fmt(DONE.d3, { date: fmtLong(d('d4') as string), date2: fmtLong(d('d5') as string) }) : DONE.d3_undated;
-  if (p === 'd4') line = d('d5') ? fmt(DONE.d4, { date: fmtLong(d('d5') as string) }) : DONE.d4_undated;
+  if (p === 'd1') line = modeOf(store) !== 'justThis' && old('d2') ? DONE.again : fmt(DONE[`d1_${modeOf(store)}`], { date: d('d2') ? fmtLong(d('d2') as string) : '' });
+  if (p === 'd2') line = old('d3') ? DONE.again : d('d3') ? fmt(DONE.d2, { date: fmtLong(d('d3') as string) }) : DONE.d2_undated;
+  if (p === 'd3') line = old('d5') ? DONE.again : old('d4') ? fmt(DONE.d4, { date: fmtLong(d('d5') as string) }) : d('d4') && d('d5') ? fmt(DONE.d3, { date: fmtLong(d('d4') as string), date2: fmtLong(d('d5') as string) }) : DONE.d3_undated;
+  if (p === 'd4') line = old('d5') ? DONE.again : d('d5') ? fmt(DONE.d4, { date: fmtLong(d('d5') as string) }) : DONE.d4_undated;
   if (p === 'd5') line = DONE.d5;
   const f = env().flags;
   return (
@@ -80,7 +83,7 @@ export function StepsDone() {
     const k = store.stepsBack.steps.length;
     return (
       <Screen title={DONE.headingSteps} kind="done">
-        <p data-testid="done-line">{SB.c4.skipped}</p>
+        <p data-testid="done-line">{k < 3 ? SB.c4.skipped : SB.c4.skippedLast}</p>
         {k < 3 ? <Btn kind="primary" to={k === 0 ? '/steps' : `/step/${k}/next`} testid="plan-another">{SB.c4.another}</Btn> : null}
         <Btn kind="secondary" onClick={() => { update((s, e) => closeStepsBack(s, e)); nav('/steps/done?line=closed', { replace: true }); }} testid="close-steps">{SB.c4.close}</Btn>
         <Btn kind="quiet" to="/" testid="go-home">{T.goHome}</Btn>

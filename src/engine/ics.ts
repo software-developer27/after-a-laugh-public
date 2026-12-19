@@ -2,13 +2,13 @@
 import { ICS } from '../data/protocol';
 import type { LocalDate } from './dates';
 
-export interface IcsEvent { date: LocalDate; time: string; summary: string; durationMin: number; location?: string | null; alert: boolean }
+export interface IcsEvent { date: LocalDate; time: string; summary: string; durationMin: number; description: string; location?: string | null; alert: boolean }
 export type IcsKind = 'part' | 'daily' | 'step';
 
 export function icsEvent(kind: IcsKind, date: LocalDate, time: string, alert: boolean, location?: string | null): IcsEvent {
-  if (kind === 'step') return { date, time, summary: ICS.stepSummary, durationMin: 30, alert, location };
-  if (kind === 'daily') return { date, time, summary: ICS.dailySummary, durationMin: 10, alert, location };
-  return { date, time, summary: ICS.partSummary, durationMin: 15, alert, location };
+  if (kind === 'step') return { date, time, summary: ICS.stepSummary, description: ICS.stepDescription, durationMin: 30, alert, location };
+  if (kind === 'daily') return { date, time, summary: ICS.dailySummary, description: ICS.description, durationMin: 10, alert, location };
+  return { date, time, summary: ICS.partSummary, description: ICS.description, durationMin: 15, alert, location };
 }
 
 function esc(s: string): string {
@@ -46,10 +46,10 @@ export function buildIcs(events: IcsEvent[], now: Date, uuid: () => string): str
       `DTSTART:${floating(e.date, e.time)}`,
       `DURATION:${dur(e.durationMin).replace('PT0.5H', 'PT30M')}`,
       `SUMMARY:${esc(e.summary)}`,
-      `DESCRIPTION:${esc(ICS.description)}`,
+      `DESCRIPTION:${esc(e.description)}`,
     );
     if (e.location && e.location.trim()) lines.push(`LOCATION:${esc(e.location.trim())}`);
-    if (e.alert) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', `DESCRIPTION:${esc(ICS.description)}`, 'END:VALARM');
+    if (e.alert) lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', `DESCRIPTION:${esc(e.description)}`, 'END:VALARM');
     lines.push('END:VEVENT');
   }
   lines.push('END:VCALENDAR');

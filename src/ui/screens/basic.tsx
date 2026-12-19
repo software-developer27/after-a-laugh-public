@@ -6,6 +6,7 @@ import { giveConsent, setSettings, startSitting, stopSitting } from '../../engin
 import { COUNT_WORDS, countsOn } from '../../engine/counts';
 import { REGIONS } from '../../storage/schema';
 import { fmt } from '../../engine/text';
+import { fmtDay } from '../../engine/dates';
 import { BUILD_DATE, COUNTS, VERSION, showSupport } from '../../config';
 import { download, useApp } from '../../state/app';
 import { Btn, Screen, Segmented, Segs, Tick } from '../kit';
@@ -146,7 +147,7 @@ export function About() {
       ) : null}
       <section className="flex flex-col gap-2"><h2>{ABOUT.creditsH}</h2><p>{ABOUT.credits}</p></section>
       {showSupport(f) ? <SupportLine url={f.supportUrl} /> : null}
-      <p className="muted text-sm">{fmt(ABOUT.version, { version: VERSION, date: BUILD_DATE || 'locally' })}</p>
+      <p className="muted text-sm">{fmt(ABOUT.version, { version: VERSION, date: BUILD_DATE ? fmtDay(BUILD_DATE) : 'locally' })}</p>
     </Screen>
   );
 }

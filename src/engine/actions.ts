@@ -11,7 +11,7 @@ import { ctxKey, parseCtx, type Ctx } from './context';
 import { buildIcs, icsEvent, icsFileName, type IcsEvent } from './ics';
 import { defaultDate, fillDefaults, isDone, mode as modeOf, nextPart, plannedPartDates, today } from './schedule';
 import { durations, type Env } from './env';
-import { fmt } from './text';
+import { fmt, inline } from './text';
 import { LINE_LAB, LINE_TEXT, X6 } from '../data/protocol';
 
 const clone = <T>(x: T): T => structuredClone(x);
@@ -156,7 +156,7 @@ export function startSitting(s0: Store, ctx: Ctx, o: StartOpts, env: Env): Store
     }
     case 'stepsWrite': {
       const st = s.stepsBack.steps[ctx.n - 1];
-      a._prefill = fmt(SB.gotInTheWay, { what: st?.what ?? '' });
+      a._prefill = fmt(SB.gotInTheWay, { what: inline(st?.what ?? '') });
       break;
     }
   }

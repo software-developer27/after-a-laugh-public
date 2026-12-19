@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { PARTS, PLAN } from '../../data/protocol';
 import type { PlanTarget } from '../../data/protocol.types';
 import { planDefaults, savePlan } from '../../engine/actions';
-import { fmtLong } from '../../engine/dates';
+import { addDays, fmtLong } from '../../engine/dates';
 import { fmt } from '../../engine/text';
 import { download, useApp } from '../../state/app';
 import { Btn, TextField, Tick } from '../kit';
@@ -20,6 +20,9 @@ export function PlanForm({ target, ctxKey, onDone, presetDate }: { target: PlanT
   // "Keep these dates" only when both follow-ups are still ahead (review N10).
   const hasDates = target.type === 'followups' && (store.parts.d4.plannedFor ?? '') >= td && (store.parts.d5.plannedFor ?? '') >= td;
   const noDate = !!defs.noDate; // daily writing with no check-in left to date (review U3)
+  // "2 and 5 weeks from now" only while that is what the dates say (language review v5, no. 11).
+  const followBody = defs.date === addDays(td, 14) && defs.date2 === addDays(td, 35) ? PLAN.follow.body : PLAN.follow.bodyDated;
+  const checkinLeft = target.type === 'daily' && !noDate && (target.withPart === 'd2' || target.withPart === 'd3');
   const [editing, setEditing] = useState(!hasDates);
 
   const inRange = (d: string) => !!d && d >= defs.min && (!defs.max || d <= defs.max);
@@ -39,7 +42,7 @@ export function PlanForm({ target, ctxKey, onDone, presetDate }: { target: PlanT
   if (!editing) {
     return (
       <div className="flex flex-col gap-3">
-        <p>{PLAN.follow.body}</p>
+        <p>{followBody}</p>
         <p>{PLAN.follow.f1}: {fmtLong(store.parts.d4.plannedFor as string)}. {PLAN.follow.f2}: {fmtLong(store.parts.d5.plannedFor as string)}.</p>
         <Btn kind="primary" onClick={() => onDone('save')} testid="plan-keep">{PLAN.follow.keep}</Btn>
         <Btn kind="secondary" onClick={() => setEditing(true)}>{PLAN.follow.change}</Btn>
@@ -48,7 +51,7 @@ export function PlanForm({ target, ctxKey, onDone, presetDate }: { target: PlanT
   }
   return (
     <div className="flex flex-col gap-4">
-      {target.type === 'followups' ? <p>{PLAN.follow.body}</p> : null}
+      {target.type === 'followups' ? <p>{followBody}</p> : null}
       {noDate ? null : <div className="flex flex-col gap-1">
         <label className="font-medium" htmlFor="plan-date">{dateLabel}</label>
         <input id="plan-date" className="field" type="date" value={date} min={defs.min} max={defs.max} onChange={(e) => setDate(e.target.value)} data-testid="plan-date" />
@@ -69,7 +72,7 @@ export function PlanForm({ target, ctxKey, onDone, presetDate }: { target: PlanT
         <TextField single label={target.type === 'step' ? PLAN.step.where : PLAN.where} value={place} onChange={setPlace} />
       ) : null}
       <Tick checked={alert} onChange={setAlert}>{PLAN.alert}</Tick>
-      {target.type === 'daily' ? <><p className="muted">{PLAN.daily.l1}</p><p className="muted">{PLAN.daily.l2}</p></> : null}
+      {checkinLeft ? <><p className="muted">{PLAN.daily.l1}</p><p className="muted">{PLAN.daily.l2}</p></> : null}
       <p className="muted">{isStep ? PLAN.step.note : PLAN.note}</p>
       <Btn kind="primary" disabled={!ok} onClick={() => go('calendar')} testid="plan-calendar">{PLAN.add}</Btn>
       <Btn kind="secondary" disabled={!ok} onClick={() => go('save')} testid="plan-save">{PLAN.save}</Btn>

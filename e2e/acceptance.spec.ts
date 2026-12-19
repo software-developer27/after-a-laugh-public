@@ -67,7 +67,7 @@ test('8 and 15. entry button inactive until three ticks; first use lands on d1 s
   await expect(page.getByTestId('entry-start')).toBeDisabled();
   for (let i = 0; i < 3; i++) await page.getByTestId(`entry-tick-${i}`).check();
   await page.getByTestId('entry-start').click();
-  await expect(page.getByTestId('step-count')).toHaveText(/^Step 1 of /);
+  await expect(page.getByTestId('step-count')).toHaveText(/^1 of /);
 });
 
 test('9. Pause and Stop stay visible on every step at 375 x 667 and at 200 per cent text size', async ({ browser }) => {
@@ -208,7 +208,7 @@ test('25 and 26. close link on Home; the offer appears in d3; Course lists Getti
   await page.goto(preview('closed-no-followups'));
   await expect(page.getByTestId('close-course')).toHaveCount(0);
   await page.goto(preview('d3-steps-offer', '#/part/d3/run'));
-  await expect(page.locator('h1')).toHaveText('One more thing, if it fits');
+  await expect(page.locator('h1')).toHaveText('One more thing, if you like');
   await page.getByTestId('sbo-add').click();
   await expect(page.locator('main')).toContainText('Getting back to things is on Home now.');
   await page.goto(preview('d2-ready', '#/course'));

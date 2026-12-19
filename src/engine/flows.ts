@@ -8,7 +8,7 @@ import {
 } from '../data/protocol';
 import type { ChooseStep, CustomStep, KeepStep, PauseStep, PlanStep, RatingStep, StepDef, WriteStep } from '../data/protocol.types';
 import { PART_IDS, type MainExercise, type PartId, type Route, type Store } from '../storage/schema';
-import { fmt } from './text';
+import { fmt, inline } from './text';
 import type { Ctx } from './context';
 
 type A = Record<string, string>;
@@ -73,7 +73,12 @@ function exerciseSteps(ex: MainExercise, shorter: boolean, a: A, store: Store): 
     case 'x16': return [X16.intro, X16.scene, X16.q];
     case 'x17': return shorter ? [X17.s1, x17end()] : [X17.s1, X17.s2, x17end()];
     case 'x19': return shorter ? [X19.s1, X19.keep] : [X19.s1, X19.s2, X19.keep];
-    case 'x22': return [X22.s1, x22pick(a), plan('x22.plan', PLAN.x22.title, PLAN.x22.heading, { type: 'x22' }), X22.keep];
+    case 'x22': {
+      // Nothing written: nothing to pick. Nothing picked: no date to set for it (language review v5, no. 7 and 19).
+      const pick = x22pick(a);
+      const picked = pick.options.some((o) => o.id === a['x22.pick']);
+      return [X22.s1, ...(pick.options.length ? [pick] : []), ...(picked ? [plan('x22.plan', PLAN.x22.title, PLAN.x22.heading, { type: 'x22' })] : []), X22.keep];
+    }
   }
   void store;
   return [];
@@ -82,7 +87,7 @@ const b6b = (a: A): CustomStep => custom('b6b', 'b6b', B6.b.title, B6.b.heading,
 const x17end = (): CustomStep => custom('x17end', 'x17.end', X17.end.title, X17.end.heading);
 function x22pick(a: A): ChooseStep {
   const opts = ['a', 'b', 'c'].map((k) => ({ id: k, label: (a[`w:x22.s1.${k}`] ?? '').trim() })).filter((o) => o.label);
-  return { kind: 'choose', id: 'x22.pick', title: 'one to do this week', heading: X22.s1.heading, prompt: X22.pick, options: opts, optional: true };
+  return { kind: 'choose', id: 'x22.pick', title: 'one to make time for this week', heading: X22.s1.heading, prompt: X22.pick, options: opts, optional: true };
 }
 
 export function parseList(s: string | undefined): string[] {
@@ -147,7 +152,7 @@ export function buildSteps(ctx: Ctx, store: Store, a: A): StepDef[] {
     }
     case 'stepsCheck': {
       const st = store.stepsBack.steps[ctx.n - 1];
-      const exp = st?.expectation ?? '';
+      const exp = inline(st?.expectation ?? '');
       const s: StepDef[] = [
         { kind: 'write', id: 'c5.h', title: 'what happened', heading: SB.c5.heading, prompt: SB.c5.happened, fields: [{ id: 'a' }] },
         { ...SB.c5.compare, prompt: exp ? fmt(SB.c5.compare.prompt ?? '', { expectation: exp }) : SB.c5.comparePlain },
@@ -275,7 +280,7 @@ function c3Steps(a: A, first: boolean): StepDef[] {
   const expect: WriteStep = { kind: 'write', id: 'c3.expect', title: 'what you expect', heading: SB.c3.heading, prompt: SB.c3.expect,
     fields: [{ id: 'a', label: SB.c3.expectField, placeholder: SB.c3.expectPlaceholder }], keepAlways: true };
   const sure: RatingStep = { kind: 'rating', id: 'c3.m4', title: M.m4before.title, heading: SB.c3.heading, measure: 'M4', moment: 'before',
-    question: M.m4before.question, lo: M.m4before.lo, hi: M.m4before.hi, lead: (a['sb:c3.expect.a'] ?? '').trim() ? `I expect ${(a['sb:c3.expect.a'] ?? '').trim()}` : undefined };
+    question: M.m4before.question, lo: M.m4before.lo, hi: M.m4before.hi, lead: (a['sb:c3.expect.a'] ?? '').trim() ? fmt(SB.c3.expectLead, { expectation: inline(a['sb:c3.expect.a']) }) : undefined };
   // No expectation written: nothing to be sure about, so the 0 to 10 question is left out.
   return [what, expect, ...((a['sb:c3.expect.a'] ?? '').trim() ? [sure] : []), SB.c3.helper, custom('c3ticks', 'c3.ticks', 'a quick safety check', SB.c3.ticksHeading), c3When()];
 }

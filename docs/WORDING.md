@@ -1,8 +1,8 @@
-Project: after-the-laugh | Step: language review applied (v5) | Date: 2026-12-19 | Model: Opus 5.5
+Project: after-the-laugh | Step: language review applied (v6) | Date: 2026-12-19 | Model: Opus 5.5
 
 # Words to use in After the Laugh
 
-For every new or changed screen text. All screen texts are in `src/data/protocol.ts`. From the language review of 2026-12-18.
+For every new or changed screen text. All screen texts are in `src/data/protocol.ts`. From the language reviews of 2026-12-18 and 2026-12-19.
 
 | Use | Not | Meaning |
 |---|---|---|
@@ -25,3 +25,20 @@ For every new or changed screen text. All screen texts are in `src/data/protocol
 | Save a backup, Restore a backup | Export, Import | the backup file |
 | Not finished, Finish later | Left open, Leave open | started, but not done yet |
 | Planned for | Opens | the date of a part; it can be opened earlier |
+| How you've been coping | What you've been doing since | the exercise about coping |
+| What the laugh didn't change | What the laugh can't touch | the exercise about three things you value |
+| Something to read | Ways of looking at it | the eight short pages |
+| Just the first part for now | Just this for now | the plan without dates |
+| 3 of 19 | Step 3 of 19 | one screen of an exercise; "step" is only a task in real life |
+| Daily writing | Writing | the writing on most days |
+| Writing you kept | What you kept | saved writing |
+| Keep it, Delete it | Save my answer, Just read | the buttons under something typed |
+| Skip this one | Just read | go on without writing |
+| No answer yet | Not logged yet | a step the person has not answered about |
+| make time for | do (something you value) | the one thing for this week |
+| say something hurtful back | hit back | answer a put-down in anger |
+| gained from it | got out of it | why the other person laughed |
+| Appearance | Colours | light or dark |
+| You finished … | … finished | the list of words in About |
+
+**The person's own words in our sentences:** use `inline()` from `src/engine/text.ts`, which drops the full stop at the end, and put a colon or quote marks before them, because phones start with a capital letter.

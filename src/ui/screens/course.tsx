@@ -89,7 +89,7 @@ export function Course() {
           <Btn kind="quiet" onClick={() => { const before = store; const after = update((s, e) => switchMode(s, 'checkins', e).store); setUndo({ before, after }); }}>{COURSE.dailyStop}</Btn>
         </div>
       ) : null}
-      {d1Open && !store.course.closedAt ? (
+      {d1Open && !store.course.closedAt && !PART_IDS.every((p) => isDone(store, p)) ? (
         <Link to="/close" className="card" style={{ color: 'var(--ink)', textDecoration: 'none' }}>
           <span className="font-semibold">{COURSE.close}</span><span>{COURSE.closeLine}</span>
         </Link>

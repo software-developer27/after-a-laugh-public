@@ -93,13 +93,17 @@ export function WriteView({ step, a, set, next, label, ctxKey, switchRoute, fini
 export function KeepView({ step, a, next, label, ctxKey }: SP & { step: KeepStep }) {
   const { store, update } = useApp();
   const keepOn = store.settings.keepWriting;
-  const shown = step.show.map((x) => (a[x.key] ?? '').trim()).filter(Boolean);
-  const any = Object.keys(a).some((k) => k.startsWith(`w:${step.exerciseId}.`) && (a[k] ?? '').trim());
+  const main = step.show.map((x) => (a[x.key] ?? '').trim()).filter(Boolean);
+  const all = Object.keys(a).filter((k) => k.startsWith(`w:${step.exerciseId}.`)).map((k) => a[k].trim()).filter(Boolean);
+  const any = all.length > 0;
+  // Never point at text that is not there: show what there is, or say that there is nothing (language review v5, no. 7).
+  const shown = main.length ? main : all;
+  const intro = main.length ? step.intro : any ? T.keep.other : T.keep.nothing;
   const firstNote = !store.seen.includes('keepNote');
   return (
     <div className="flex flex-col gap-4">
       {step.lead ? <p className="text-[1.08rem] font-semibold">{step.lead}</p> : null}
-      <p>{step.intro}</p>
+      <p>{intro}</p>
       {shown.length ? <div className="card-soft letter" data-testid="readback">{shown.map((t, i) => <p key={i}>{t}</p>)}</div> : null}
       {!any ? <Forward label={label} onClick={next} />
         : keepOn ? (
@@ -338,9 +342,11 @@ function X17End({ a, set, next, label, ctxKey }: SP) {
   // No lookbehind: older Safari (before 16.4) cannot parse it and the whole app would fail to load (review U6).
   const sentences = useMemo(() => ((a['w:x17.s1.a'] ?? '').match(/[^.?!;:\n]+[.?!;:]?/g) ?? []).map((x) => x.trim()).filter((x) => x.length > 1), [a]);
   const keepOn = store.settings.keepWriting;
+  const has = Object.keys(a).some((k) => k.startsWith('w:x17.') && (a[k] ?? '').trim());
+  const deleted = a['x17.end'] === 'delete';
   return (
     <div className="flex flex-col gap-4">
-      {mode === null ? (
+      {!has ? (deleted || msg ? null : <p>{T.keep.nothing}</p>) : mode === null ? (
         <>
           <Btn kind="secondary" testid="x17-delete" onClick={() => { set({ 'x17.end': 'delete' }); update((s, e) => deleteExercise(s, ctxKey, 'x17', e)); setMsg(X17.end.deletedNote); }}>{X17.end.del}</Btn>
           {keepOn ? <Btn kind="secondary" testid="x17-keep" onClick={() => { set({ 'x17.end': 'keep' }); update((s, e) => keepExercise(s, ctxKey, 'x17', null, e)); setMsg(X17.end.keptNote); }}>{X17.end.keep}</Btn> : null}
@@ -357,8 +363,8 @@ function X17End({ a, set, next, label, ctxKey }: SP) {
           <Btn kind="secondary" disabled={!line.trim()} onClick={() => { update((s, e) => saveLine(s, 'own', line, 'x17', e)); setMsg(X17.end.saved); setMode(null); }}>{X17.end.save}</Btn>
         </>
       )}
-      {msg ? <p role="status" className="card-soft">{msg}</p> : null}
-      {!keepOn ? <p className="muted">{T.keep.offNote}</p> : null}
+      {msg || (!has && deleted) ? <p role="status" className="card-soft">{msg || X17.end.deletedNote}</p> : null}
+      {!keepOn && has ? <p className="muted">{T.keep.offNote}</p> : null}
       <Forward label={label} onClick={next} />
     </div>
   );
@@ -412,10 +418,12 @@ function KitLine({ next, label }: SP) {
 
 function KitWords(p: SP) {
   const { store } = useApp();
-  const w = [...store.writings].reverse().find((x) => x.exerciseId === 'x4' || x.exerciseId === 'x5');
-  if (w) {
+  // The newest letter or thought check that has something to read back (language review v5, no. 8).
+  const texts = [...store.writings].reverse().filter((x) => x.exerciseId === 'x4' || x.exerciseId === 'x5').map((w) => {
     const show = w.exerciseId === 'x4' ? ['x4.s3.a', 'x4.s4.a', 'x4.s5.a', 'x4.s6.a'] : ['x5.s5.a', 'x5.s6.a'];
-    const texts = show.map((k) => w.answers.find((x) => x.promptId === k)?.text).filter(Boolean) as string[];
+    return show.map((k) => w.answers.find((x) => x.promptId === k)?.text).filter(Boolean) as string[];
+  }).find((x) => x.length);
+  if (texts) {
     return (
       <div className="flex flex-col gap-4">
         <p className="muted">{KIT.words.from}</p>
