@@ -8,5 +8,5 @@
   "main": "worker/index.js",
   "assets": { "directory": "./dist", "binding": "ASSETS" },
   // Create the KV namespace in the Cloudflare dashboard (Storage & Databases, KV, Create) and paste its ID here.
-  "kv_namespaces": [{ "binding": "COUNTS", "id": "PASTE_KV_NAMESPACE_ID_HERE" }]
+  "kv_namespaces": [{ "binding": "COUNTS", "id": "86803e008aa64124ac9b8d2c78a71851" }]
 }
